@@ -11,6 +11,15 @@
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-weight-thin: 700;
+  --font-weight-extralight: 700;
+  --font-weight-light: 700;
+  --font-weight-normal: 700;
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 800;
 }
 
 @layer base {
@@ -19,6 +28,33 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 15.5px;
+  }
+
+  body,
+  p,
+  span,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  label,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 700;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -40,15 +76,83 @@
 
 .ui-card {
   background-color: #FFFFFF;
-  border: 1px solid #E8ECEF;
-  border-radius: 26px;
+  border: 1px solid #E5E9EE;
+  border-radius: 22px;
   box-shadow: 0 2px 10px rgba(17, 19, 21, 0.025);
 }
 
 .ui-card-soft {
   background-color: #F4F6F8;
-  border: 1px solid #E8ECEF;
-  border-radius: 20px;
+  border: 1px solid #E5E9EE;
+  border-radius: 16px;
+}
+
+.liquid-glass-orb {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(226, 236, 248, 0.52) 55%, rgba(255, 255, 255, 0.7) 100%);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 6px rgba(125, 162, 206, 0.28),
+    0 6px 20px rgba(17, 19, 21, 0.1),
+    0 0 0 1px rgba(17, 19, 21, 0.05);
+}
+
+.liquid-glass-orb:hover,
+.liquid-glass-orb:focus-visible {
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 1),
+    inset 0 -2px 8px rgba(96, 165, 250, 0.35),
+    0 8px 26px rgba(59, 130, 246, 0.26),
+    0 0 22px rgba(255, 255, 255, 0.95);
+}
+
+.liquid-glass-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 243, 252, 0.48) 52%, rgba(255, 255, 255, 0.66) 100%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 8px rgba(120, 158, 212, 0.22),
+    0 8px 28px rgba(17, 19, 21, 0.08),
+    0 0 0 1px rgba(17, 19, 21, 0.05);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.liquid-glass-btn::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.92), rgba(147, 197, 253, 0.28) 38%, transparent 65%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.liquid-glass-btn:hover::before,
+.liquid-glass-btn:active::before,
+.liquid-glass-btn:focus-visible::before {
+  opacity: 1;
+}
+
+.liquid-glass-btn:hover {
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 1),
+    inset 0 -2px 10px rgba(96, 165, 250, 0.32),
+    0 12px 34px rgba(59, 130, 246, 0.22),
+    0 0 24px rgba(255, 255, 255, 0.85);
+}
+
+.liquid-glass-btn:active {
+  transform: scale(0.95);
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.95),
+    0 0 32px rgba(96, 165, 250, 0.45),
+    0 0 14px rgba(255, 255, 255, 0.95);
 }
 
 .tabular-nums {
@@ -63,3 +167,201 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ============================================================================
+   Dark Mode Theme (activated by html.dark for Sombre / Système sombre)
+   ============================================================================ */
+html.dark {
+  color-scheme: dark;
+  background-color: #0C0F14;
+  color: #F1F5F9;
+}
+
+html.dark body {
+  background-color: #0C0F14 !important;
+  color: #F1F5F9 !important;
+}
+
+html.dark .ui-backdrop {
+  background-color: #0C0F14;
+  background-image:
+    linear-gradient(155deg, rgba(29, 155, 240, 0.08) 0%, rgba(12, 15, 20, 0) 46%),
+    url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h180v180H0z' fill='none'/%3E%3Cpath d='M0 0h90v90H0zM90 90h90v90H90zM0 90l90-90M90 180l90-90M0 180L180 0' stroke='%23253042' stroke-width='0.75' fill='none' opacity='0.5'/%3E%3C/svg%3E");
+  color: #F1F5F9;
+}
+
+html.dark .ui-card {
+  background-color: #151A22;
+  border-color: #262E3A;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+}
+
+html.dark .ui-card-soft {
+  background-color: #1C232E;
+  border-color: #2A3443;
+}
+
+/* Surface overrides */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/92,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: #151A22 !important;
+}
+
+html.dark .bg-white\/45 {
+  background-color: rgba(21, 26, 34, 0.72) !important;
+}
+
+html.dark .bg-\[\#F4F6F8\] {
+  background-color: #1E2632 !important;
+}
+
+html.dark .bg-\[\#EBF0F4\] {
+  background-color: #0C0F14 !important;
+}
+
+html.dark .bg-\[\#EBF4FF\] {
+  background-color: rgba(29, 155, 240, 0.14) !important;
+}
+
+html.dark .bg-\[\#DCE6F2\]\/45 {
+  background-color: rgba(7, 10, 15, 0.65) !important;
+}
+
+html.dark .from-\[\#F0F7FF\] {
+  --tw-gradient-from: #132235 !important;
+}
+
+html.dark .via-white {
+  --tw-gradient-via: #151A22 !important;
+}
+
+html.dark .to-white {
+  --tw-gradient-to: #151A22 !important;
+}
+
+/* Hover surface overrides */
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-\[\#F4F6F8\]:hover {
+  background-color: #232C3A !important;
+}
+
+html.dark .hover\:bg-\[\#E5E9EE\]:hover {
+  background-color: #2B3646 !important;
+}
+
+html.dark .hover\:bg-\[\#EBF4FF\]:hover {
+  background-color: rgba(29, 155, 240, 0.2) !important;
+}
+
+html.dark .hover\:bg-rose-50:hover {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+
+html.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+}
+
+/* Border overrides */
+html.dark .border-\[\#E5E9EE\],
+html.dark .border-\[\#EAEEF2\],
+html.dark .border-\[\#F0F2F5\] {
+  border-color: #27303E !important;
+}
+
+html.dark .border-white\/85 {
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+/* Text overrides */
+html.dark .text-\[\#111315\],
+html.dark .text-\[\#0F172A\] {
+  color: #F1F5F9 !important;
+}
+
+html.dark .text-\[\#1B1F24\],
+html.dark .text-\[\#2A2F35\] {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-\[\#4A5565\],
+html.dark .text-\[\#565F6B\] {
+  color: #A0AEC0 !important;
+}
+
+html.dark .text-\[\#7C8591\] {
+  color: #8493A8 !important;
+}
+
+html.dark .text-\[\#1D4ED8\] {
+  color: #7DD3FC !important;
+}
+
+html.dark .text-\[\#991B1B\] {
+  color: #FCA5A5 !important;
+}
+
+html.dark .placeholder\:text-\[\#7C8591\]::placeholder {
+  color: #7C8B9E !important;
+}
+
+html.dark .hover\:text-\[\#111315\]:hover {
+  color: #FFFFFF !important;
+}
+
+/* Primary dark ink buttons/pills invert cleanly for sharp contrast */
+html.dark .bg-\[\#111315\] {
+  background-color: #F1F5F9 !important;
+  color: #0C0F14 !important;
+}
+
+html.dark .bg-\[\#111315\] .text-white,
+html.dark .bg-\[\#111315\].text-white,
+html.dark button.bg-\[\#111315\],
+html.dark a.bg-\[\#111315\] {
+  color: #0C0F14 !important;
+}
+
+html.dark .hover\:bg-\[\#272A2E\]:hover,
+html.dark .hover\:bg-\[\#111315\]:hover {
+  background-color: #DCE4EE !important;
+  color: #0C0F14 !important;
+}
+
+/* Active tab pill text sits on top of the inverted #F1F5F9 motion pill */
+html.dark [role="tab"][aria-selected="true"],
+html.dark [role="radio"][aria-checked="true"] {
+  color: #0C0F14 !important;
+}
+
+/* Focus borders */
+html.dark .focus\:border-\[\#111315\]:focus {
+  border-color: #7DD3FC !important;
+}
+
+/* Liquid Glass orbs and buttons in dark mode */
+html.dark .liquid-glass-orb {
+  background: linear-gradient(145deg, rgba(38, 48, 66, 0.85) 0%, rgba(20, 26, 36, 0.72) 55%, rgba(30, 41, 59, 0.8) 100%);
+  border-color: rgba(148, 163, 184, 0.42);
+  color: #F1F5F9;
+  box-shadow:
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 6px rgba(56, 189, 248, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .liquid-glass-btn {
+  background: linear-gradient(135deg, rgba(36, 46, 62, 0.78) 0%, rgba(19, 25, 35, 0.68) 52%, rgba(30, 41, 59, 0.75) 100%);
+  border-color: rgba(148, 163, 184, 0.32);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 8px rgba(56, 189, 248, 0.18),
+    0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .liquid-glass-btn::before {
+  background: radial-gradient(circle at 30% 20%, rgba(125, 211, 252, 0.35), rgba(59, 130, 246, 0.18) 38%, transparent 65%);
+}
+

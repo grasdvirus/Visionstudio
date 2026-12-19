@@ -25,11 +25,25 @@ export function sanitizeFileName(name: string): string {
   return `${Date.now()}-${base}.${ext}`;
 }
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+]);
+const ALLOWED_VIDEO_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+  'video/ogg',
+]);
+
 export function validateMediaFile(file: File): string | null {
-  const isImage = file.type.startsWith('image/');
-  const isVideo = file.type.startsWith('video/');
+  const isImage = ALLOWED_IMAGE_TYPES.has(file.type);
+  const isVideo = ALLOWED_VIDEO_TYPES.has(file.type);
   if (!isImage && !isVideo) {
-    return 'Format non pris en charge. Choisissez une image (JPG, PNG, WebP, GIF) ou une vidéo (MP4, WebM, MOV).';
+    return 'Format non pris en charge. Choisissez une image (JPG, PNG, WebP, GIF, AVIF) ou une vidéo (MP4, WebM, MOV, OGG).';
   }
   if (isImage && file.size > MAX_IMAGE_BYTES) {
     return 'Image trop volumineuse (maximum 10 Mo).';

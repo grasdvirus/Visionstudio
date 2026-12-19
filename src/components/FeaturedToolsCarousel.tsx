@@ -23,40 +23,40 @@ export function FeaturedToolsCarousel({ links }: FeaturedToolsCarouselProps) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, height: 0 }}
         transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-        className="ui-card p-5"
+        className="ui-card p-4"
       >
-        <div className="flex items-center justify-between mb-3.5">
-          <h2 className="font-display text-[15px] font-bold text-[#111315]">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-display text-[15.5px] font-bold text-[#111315]">
             Outils mis en avant
           </h2>
           <button
             type="button"
             onClick={() => setDismissed(true)}
             aria-label="Masquer la sélection rapide"
-            className="w-7 h-7 rounded-full flex items-center justify-center text-[#7C8591] hover:bg-[#F4F6F8] hover:text-[#111315] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#565F6B] hover:bg-[#F4F6F8] hover:text-[#111315] transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={2.4} />
           </button>
         </div>
 
-        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center gap-3 pl-2 pr-2.5 py-2 rounded-full bg-white border border-[#E8ECEF] shrink-0 min-w-[238px] hover:border-[#CFD6DE] transition-colors"
+              className="flex items-center gap-2.5 pl-1.5 pr-2 py-1.5 rounded-full bg-white border border-[#E5E9EE] shrink-0 min-w-[232px] hover:border-[#CFD6DE] transition-colors"
             >
-              <ToolAvatar title={item.title} category={item.category} size="md" />
-              <div className="min-w-0 flex-1 pr-2">
-                <p className="text-sm font-semibold text-[#111315] truncate leading-tight">
+              <ToolAvatar title={item.title} category={item.category} size="sm" />
+              <div className="min-w-0 flex-1 pr-1.5">
+                <p className="text-[13.5px] font-bold text-[#111315] truncate leading-tight">
                   {item.title}
                 </p>
-                <p className="text-xs text-[#7C8591] truncate">@{item.providerDomain}</p>
+                <p className="text-[12px] font-bold text-[#565F6B] truncate">@{item.providerDomain}</p>
               </div>
               <a
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer sponsored"
-                className="px-4 py-1.5 rounded-full bg-[#111315] text-white text-xs font-semibold hover:bg-[#272A2E] transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-1.5 rounded-full bg-[#111315] text-white text-[12px] font-bold hover:bg-[#272A2E] transition-colors whitespace-nowrap shrink-0"
               >
                 Voir
               </a>

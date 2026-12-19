@@ -42,9 +42,9 @@ export function ProjectFeedCard({
       aria-label={`Ouvrir le projet ${project.title}`}
       className="ui-card group overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111315]"
     >
-      <div className="p-5 pb-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="p-4 pb-3">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-10 h-10 rounded-full overflow-hidden border border-[#E5E9EE] bg-[#F4F6F8] shrink-0">
               <SmartImage
                 src={creatorAvatar}
@@ -54,28 +54,28 @@ export function ProjectFeedCard({
               />
             </div>
             <div className="min-w-0">
-              <h3 className="font-display text-[15px] font-bold text-[#111315] group-hover:underline underline-offset-2 truncate">
+              <h3 className="font-display text-[15.5px] font-bold text-[#111315] group-hover:underline underline-offset-2 truncate">
                 {project.title}
               </h3>
-              <p className="text-xs text-[#7C8591] truncate">
+              <p className="text-[12.5px] font-bold text-[#565F6B] truncate">
                 {project.category} · {project.year}
               </p>
             </div>
           </div>
 
-          <span className="px-3 py-1 rounded-full bg-[#F4F6F8] text-xs font-medium text-[#565F6B] shrink-0">
+          <span className="px-3 py-1 rounded-full bg-[#F4F6F8] text-[12px] font-bold text-[#2A2F35] shrink-0">
             Projet
           </span>
         </div>
 
-        <p className="mt-3.5 text-sm text-[#2A2F35] leading-relaxed">
+        <p className="mt-3 text-[14px] font-bold text-[#2A2F35] leading-[1.45]">
           {project.summary}
         </p>
       </div>
 
-      {/* Rounded inset media preview matching the Valerie Azer card */}
-      <div className="px-5">
-        <div className="rounded-2xl overflow-hidden border border-[#E8ECEF] bg-[#F4F6F8] aspect-[16/10]">
+      {/* Rounded inset media preview */}
+      <div className="px-4">
+        <div className="rounded-2xl overflow-hidden border border-[#E5E9EE] bg-[#F4F6F8] aspect-[16/10]">
           <SmartImage
             src={project.imageUrl}
             alt={project.title}
@@ -85,13 +85,13 @@ export function ProjectFeedCard({
         </div>
       </div>
 
-      <div className="px-5 py-4 flex items-center justify-between gap-3">
-        <span className="text-xs text-[#7C8591] truncate">
+      <div className="px-4 py-3 flex items-center justify-between gap-2.5">
+        <span className="text-[12px] font-bold text-[#565F6B] truncate">
           {project.tools.length > 0 ? project.tools.slice(0, 3).join(' · ') : project.role}
         </span>
-        <span className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#F4F6F8] border border-[#E5E9EE] text-xs font-semibold text-[#111315] group-hover:bg-[#111315] group-hover:text-white transition-colors shrink-0">
+        <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F4F6F8] border border-[#E5E9EE] text-[12.5px] font-bold text-[#111315] group-hover:bg-[#111315] group-hover:text-white transition-colors shrink-0">
           <span>Lire</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
+          <ArrowUpRight className="w-4 h-4" strokeWidth={2.4} />
         </span>
       </div>
     </motion.article>

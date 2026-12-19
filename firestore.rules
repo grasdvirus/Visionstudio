@@ -74,9 +74,11 @@ service cloud.firestore {
     }
 
     function isValidMetricsList(metrics) {
-      return metrics is list && metrics.size() <= 4 && (
-        metrics.size() == 0 || isValidMetricItem(metrics[0])
-      );
+      return metrics is list && metrics.size() <= 4 &&
+        (metrics.size() < 1 || isValidMetricItem(metrics[0])) &&
+        (metrics.size() < 2 || isValidMetricItem(metrics[1])) &&
+        (metrics.size() < 3 || isValidMetricItem(metrics[2])) &&
+        (metrics.size() < 4 || isValidMetricItem(metrics[3]));
     }
 
     function isValidSiteProfile(data) {
@@ -137,10 +139,20 @@ service cloud.firestore {
         data.updatedAt is timestamp && data.updatedAt == request.time;
     }
 
+    function isValidShortTextItem(item, maxLen) {
+      return item is string && item.size() >= 1 && item.size() <= maxLen;
+    }
+
     function isValidToolsList(tools) {
-      return tools is list && tools.size() <= 8 && (
-        tools.size() == 0 || (tools[0] is string && tools[0].size() >= 1 && tools[0].size() <= 40)
-      );
+      return tools is list && tools.size() <= 8 &&
+        (tools.size() < 1 || isValidShortTextItem(tools[0], 40)) &&
+        (tools.size() < 2 || isValidShortTextItem(tools[1], 40)) &&
+        (tools.size() < 3 || isValidShortTextItem(tools[2], 40)) &&
+        (tools.size() < 4 || isValidShortTextItem(tools[3], 40)) &&
+        (tools.size() < 5 || isValidShortTextItem(tools[4], 40)) &&
+        (tools.size() < 6 || isValidShortTextItem(tools[5], 40)) &&
+        (tools.size() < 7 || isValidShortTextItem(tools[6], 40)) &&
+        (tools.size() < 8 || isValidShortTextItem(tools[7], 40));
     }
 
     function isValidProject(data) {
@@ -196,6 +208,129 @@ service cloud.firestore {
         data.keys().hasOnly(['email', 'source', 'createdAt']) &&
         isValidEmail(data.email) &&
         data.source in ['portfolio_footer', 'portfolio_hero'] &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isOptionalId(id) {
+      return id is string && id.size() <= 128 && (id == '' || id.matches('^[a-zA-Z0-9_\\-]+$'));
+    }
+
+    function isValidSkillsList(skills) {
+      return skills is list && skills.size() <= 8 &&
+        (skills.size() < 1 || isValidShortTextItem(skills[0], 30)) &&
+        (skills.size() < 2 || isValidShortTextItem(skills[1], 30)) &&
+        (skills.size() < 3 || isValidShortTextItem(skills[2], 30)) &&
+        (skills.size() < 4 || isValidShortTextItem(skills[3], 30)) &&
+        (skills.size() < 5 || isValidShortTextItem(skills[4], 30)) &&
+        (skills.size() < 6 || isValidShortTextItem(skills[5], 30)) &&
+        (skills.size() < 7 || isValidShortTextItem(skills[6], 30)) &&
+        (skills.size() < 8 || isValidShortTextItem(skills[7], 30));
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'authorHandle', 'authorPhotoUrl',
+          'text', 'likesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'authorHandle', 'authorPhotoUrl',
+          'text', 'likesCount', 'isVerifiedAuthor', 'isPinned', 'pinnedAtMs',
+          'replyToId', 'replyToAuthorName', 'replyToAuthorHandle', 'replyToText',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 40 &&
+        isOptionalHttpsUrl(data.authorPhotoUrl) &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+        data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 10000000 &&
+        (!('isVerifiedAuthor' in data) || data.isVerifiedAuthor is bool) &&
+        (!('isPinned' in data) || data.isPinned is bool) &&
+        (!('pinnedAtMs' in data) || (data.pinnedAtMs is number && data.pinnedAtMs >= 0)) &&
+        (!('replyToId' in data) || isOptionalId(data.replyToId)) &&
+        (!('replyToAuthorName' in data) || (data.replyToAuthorName is string && data.replyToAuthorName.size() <= 60)) &&
+        (!('replyToAuthorHandle' in data) || (data.replyToAuthorHandle is string && data.replyToAuthorHandle.size() <= 40)) &&
+        (!('replyToText' in data) || (data.replyToText is string && data.replyToText.size() <= 140)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidChatLike(data, likeUserId) {
+      return data.keys().hasAll(['userId', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'createdAt']) &&
+        isValidId(data.userId) && data.userId == likeUserId &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidUserChatLike(data, userId, messageId) {
+      return data.keys().hasAll(['userId', 'messageId', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'messageId', 'createdAt']) &&
+        isValidId(data.userId) && data.userId == userId &&
+        isValidId(data.messageId) && data.messageId == messageId &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidSavedMessage(data, userId, messageId) {
+      return data.keys().hasAll([
+          'userId', 'messageId', 'authorName', 'authorHandle',
+          'authorPhotoUrl', 'text', 'messageCreatedAtMs', 'savedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'messageId', 'authorName', 'authorHandle',
+          'authorPhotoUrl', 'isVerifiedAuthor', 'text', 'messageCreatedAtMs', 'savedAt'
+        ]) &&
+        isValidId(data.userId) && data.userId == userId &&
+        isValidId(data.messageId) && data.messageId == messageId &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 40 &&
+        isOptionalHttpsUrl(data.authorPhotoUrl) &&
+        (!('isVerifiedAuthor' in data) || data.isVerifiedAuthor is bool) &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+        data.messageCreatedAtMs is number && data.messageCreatedAtMs >= 0 &&
+        data.savedAt is timestamp && data.savedAt == request.time;
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'handle', 'photoUrl', 'headline', 'domain',
+          'skills', 'bio', 'location', 'websiteUrl', 'followersCount',
+          'followingCount', 'isVerified', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'displayName', 'handle', 'photoUrl', 'headline', 'domain',
+          'skills', 'bio', 'location', 'websiteUrl', 'followersCount',
+          'followingCount', 'isVerified', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 40 &&
+        data.handle.matches('^@?[a-zA-Z0-9_]+$') &&
+        isOptionalHttpsUrl(data.photoUrl) &&
+        data.headline is string && data.headline.size() <= 100 &&
+        data.domain is string && data.domain.size() <= 60 &&
+        isValidSkillsList(data.skills) &&
+        data.bio is string && data.bio.size() <= 400 &&
+        data.location is string && data.location.size() <= 80 &&
+        isOptionalHttpsUrl(data.websiteUrl) &&
+        data.followersCount is number && data.followersCount >= 0 && data.followersCount <= 10000000 &&
+        data.followingCount is number && data.followingCount >= 0 && data.followingCount <= 10000000 &&
+        data.isVerified is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidProfileFollower(data, followerUid) {
+      return data.keys().hasAll(['followerUid', 'createdAt']) &&
+        data.keys().hasOnly(['followerUid', 'createdAt']) &&
+        isValidId(data.followerUid) && data.followerUid == followerUid &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidUserFollowing(data, userId, targetUid) {
+      return data.keys().hasAll(['userId', 'targetUid', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'targetUid', 'createdAt']) &&
+        isValidId(data.userId) && data.userId == userId &&
+        isValidId(data.targetUid) && data.targetUid == targetUid &&
         data.createdAt is timestamp && data.createdAt == request.time;
     }
 
@@ -271,6 +406,177 @@ service cloud.firestore {
       allow create: if isValidId(subscriberId) && isValidSubscriber(incoming());
       allow update: if false;
       allow delete: if isValidId(subscriberId) && isAdmin();
+    }
+
+    match /chatMessages/{messageId} {
+      allow get: if isValidId(messageId);
+      allow list: if (resource.data.createdAt >= timestamp.date(2020, 1, 1) &&
+          request.query.limit <= 100) ||
+        (resource.data.isPinned == true && request.query.limit <= 20);
+      allow create: if isVerifiedUser() && isValidId(messageId) &&
+        isValidChatMessage(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().likesCount == 0 &&
+        (!('isVerifiedAuthor' in incoming()) || incoming().isVerifiedAuthor == false || isAdmin()) &&
+        (!('isPinned' in incoming()) || incoming().isPinned == false || isAdmin()) &&
+        (!('pinnedAtMs' in incoming()) || incoming().pinnedAtMs == 0 || isAdmin()) &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(messageId) &&
+        isValidChatMessage(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt && (
+          // Action 1: Admin pins or unpins a message
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['isPinned', 'pinnedAtMs', 'updatedAt'])
+          ) ||
+          // Action 2: Atomic like/unlike counter sync
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) && (
+              (
+                !exists(/databases/$(database)/documents/chatMessages/$(messageId)/likes/$(request.auth.uid)) &&
+                existsAfter(/databases/$(database)/documents/chatMessages/$(messageId)/likes/$(request.auth.uid)) &&
+                incoming().likesCount == existing().likesCount + 1
+              ) ||
+              (
+                exists(/databases/$(database)/documents/chatMessages/$(messageId)/likes/$(request.auth.uid)) &&
+                !existsAfter(/databases/$(database)/documents/chatMessages/$(messageId)/likes/$(request.auth.uid)) &&
+                incoming().likesCount == existing().likesCount - 1 &&
+                incoming().likesCount >= 0
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(messageId) && isVerifiedUser() &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+
+      match /likes/{likeUserId} {
+        allow get: if isValidId(messageId) && isValidId(likeUserId) && isVerifiedUser() &&
+          request.auth.uid == likeUserId;
+        allow list: if false;
+        allow create: if isVerifiedUser() && isValidId(messageId) && isValidId(likeUserId) &&
+          request.auth.uid == likeUserId &&
+          isValidChatLike(incoming(), likeUserId) &&
+          exists(/databases/$(database)/documents/chatMessages/$(messageId));
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(messageId) && isValidId(likeUserId) &&
+          request.auth.uid == likeUserId;
+      }
+    }
+
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.updatedAt >= timestamp.date(2020, 1, 1) &&
+        request.query.limit <= 60;
+      allow create: if isVerifiedUser() && isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().followersCount == 0 &&
+        incoming().followingCount == 0 &&
+        (incoming().isVerified == false || isAdmin()) &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          // Action 1: Owner edits own public profile fields
+          (
+            request.auth.uid == userId &&
+            (incoming().isVerified == existing().isVerified || isAdmin()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'handle', 'photoUrl', 'headline', 'domain',
+              'skills', 'bio', 'location', 'websiteUrl', 'isVerified', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Owner updates own followingCount by +/- 1
+          (
+            request.auth.uid == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['followingCount', 'updatedAt']) &&
+            (
+              incoming().followingCount == existing().followingCount + 1 ||
+              (incoming().followingCount == existing().followingCount - 1 && incoming().followingCount >= 0)
+            )
+          ) ||
+          // Action 3: Atomic follow/unfollow on target profile
+          (
+            request.auth.uid != userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['followersCount', 'updatedAt']) && (
+              (
+                !exists(/databases/$(database)/documents/publicProfiles/$(userId)/followers/$(request.auth.uid)) &&
+                existsAfter(/databases/$(database)/documents/publicProfiles/$(userId)/followers/$(request.auth.uid)) &&
+                incoming().followersCount == existing().followersCount + 1
+              ) ||
+              (
+                exists(/databases/$(database)/documents/publicProfiles/$(userId)/followers/$(request.auth.uid)) &&
+                !existsAfter(/databases/$(database)/documents/publicProfiles/$(userId)/followers/$(request.auth.uid)) &&
+                incoming().followersCount == existing().followersCount - 1 &&
+                incoming().followersCount >= 0
+              )
+            )
+          )
+        );
+      allow delete: if false;
+
+      match /followers/{followerUid} {
+        allow get: if isValidId(userId) && isValidId(followerUid) && isVerifiedUser() &&
+          (request.auth.uid == followerUid || request.auth.uid == userId);
+        allow list: if false;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(followerUid) &&
+          request.auth.uid == followerUid &&
+          request.auth.uid != userId &&
+          isValidProfileFollower(incoming(), followerUid) &&
+          exists(/databases/$(database)/documents/publicProfiles/$(userId));
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(followerUid) &&
+          request.auth.uid == followerUid;
+      }
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /chatLikes/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isVerifiedUser() &&
+          request.auth.uid == userId;
+        allow list: if isVerifiedUser() && request.auth.uid == userId &&
+          resource.data.userId == request.auth.uid &&
+          request.query.limit <= 200;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(messageId) &&
+          request.auth.uid == userId &&
+          isValidUserChatLike(incoming(), userId, messageId);
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(messageId) &&
+          request.auth.uid == userId;
+      }
+
+      match /savedMessages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isVerifiedUser() &&
+          request.auth.uid == userId;
+        allow list: if isVerifiedUser() && request.auth.uid == userId &&
+          resource.data.userId == request.auth.uid &&
+          request.query.limit <= 200;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(messageId) &&
+          request.auth.uid == userId &&
+          isValidSavedMessage(incoming(), userId, messageId);
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(messageId) &&
+          request.auth.uid == userId;
+      }
+
+      match /following/{targetUid} {
+        allow get: if isValidId(userId) && isValidId(targetUid) && isVerifiedUser() &&
+          request.auth.uid == userId;
+        allow list: if isVerifiedUser() && request.auth.uid == userId &&
+          resource.data.userId == request.auth.uid &&
+          request.query.limit <= 200;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(targetUid) &&
+          request.auth.uid == userId &&
+          request.auth.uid != targetUid &&
+          isValidUserFollowing(incoming(), userId, targetUid);
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(targetUid) &&
+          request.auth.uid == userId;
+      }
     }
 
     match /admins/{adminUid} {

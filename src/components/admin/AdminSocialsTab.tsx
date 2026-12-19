@@ -21,7 +21,7 @@ const EMPTY_SOCIAL = {
   url: 'https://',
   avatarUrl: '',
   published: true,
-  order: 1,
+  order: 0,
 };
 
 export function AdminSocialsTab({
@@ -39,7 +39,7 @@ export function AdminSocialsTab({
 
   const openCreate = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_SOCIAL, order: socials.length + 1 });
+    setForm({ ...EMPTY_SOCIAL, order: 0 });
     setErrorMsg(null);
     setShowForm(true);
   };

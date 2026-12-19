@@ -45,10 +45,10 @@ export function ToolAvatar({ title, category, size = 'md' }: ToolAvatarProps) {
   const tone = useMemo(() => AVATAR_TONES[hashIndex(title)], [title]);
   const sizeClass =
     size === 'sm'
-      ? 'w-9 h-9 text-xs'
+      ? 'w-8.5 h-8.5 text-[11px]'
       : size === 'lg'
-        ? 'w-12 h-12 text-sm'
-        : 'w-11 h-11 text-sm';
+        ? 'w-10.5 h-10.5 text-sm'
+        : 'w-9.5 h-9.5 text-xs';
 
   const Icon =
     category === 'ia'
@@ -66,7 +66,7 @@ export function ToolAvatar({ title, category, size = 'md' }: ToolAvatarProps) {
       className={`${sizeClass} ${tone} rounded-full flex items-center justify-center shrink-0 ring-1 ring-black/5`}
       aria-hidden="true"
     >
-      <Icon className={size === 'sm' ? 'w-4 h-4' : 'w-[18px] h-[18px]'} strokeWidth={1.8} />
+      <Icon className={size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4'} strokeWidth={2.2} />
     </div>
   );
 }
@@ -79,7 +79,7 @@ interface SocialAvatarProps {
 
 export function SocialAvatar({ platform, avatarUrl, size = 'md' }: SocialAvatarProps) {
   const lower = platform.toLowerCase();
-  const sizeClass = size === 'sm' ? 'w-9 h-9' : 'w-10 h-10';
+  const sizeClass = size === 'sm' ? 'w-8.5 h-8.5' : 'w-9.5 h-9.5';
 
   if (avatarUrl) {
     return (
@@ -119,7 +119,7 @@ export function SocialAvatar({ platform, avatarUrl, size = 'md' }: SocialAvatarP
       className={`${sizeClass} rounded-full bg-[#F4F6F8] border border-[#E5E9EE] text-[#111315] flex items-center justify-center shrink-0`}
       aria-hidden="true"
     >
-      <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+      <Icon className="w-4 h-4" strokeWidth={2.1} />
     </div>
   );
 }

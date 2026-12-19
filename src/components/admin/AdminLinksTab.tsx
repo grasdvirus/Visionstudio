@@ -29,7 +29,7 @@ const EMPTY_FORM = {
   mediaUrl: '',
   featured: false,
   published: true,
-  order: 1,
+  order: 0,
 };
 
 export function AdminLinksTab({ links, adminUid, onChanged, onNotify }: AdminLinksTabProps) {
@@ -42,7 +42,7 @@ export function AdminLinksTab({ links, adminUid, onChanged, onNotify }: AdminLin
 
   const openCreate = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_FORM, order: links.length + 1 });
+    setForm({ ...EMPTY_FORM, order: 0 });
     setErrorMsg(null);
     setShowForm(true);
   };

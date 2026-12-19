@@ -389,6 +389,319 @@
         }
       },
       "required": ["email", "role"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message texte public du chat en direct (sans fichier ni email/PII).",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "authorPhotoUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|https://.+)$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "likesCount": {
+          "type": "number"
+        },
+        "isVerifiedAuthor": {
+          "type": "boolean",
+          "description": "Badge bleu réservé au compte administrateur vérifié."
+        },
+        "isPinned": {
+          "type": "boolean",
+          "description": "Message épinglé en haut du chat par l'administrateur."
+        },
+        "pinnedAtMs": {
+          "type": "number",
+          "description": "Horodatage en millisecondes du dernier épinglage."
+        },
+        "replyToId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^(|[a-zA-Z0-9_\\-]+)$"
+        },
+        "replyToAuthorName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "replyToAuthorHandle": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "replyToText": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "authorHandle",
+        "authorPhotoUrl",
+        "text",
+        "likesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatLike": {
+      "title": "ChatLike",
+      "description": "Trace atomique d'un like utilisateur sur un message du chat.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "UserChatLike": {
+      "title": "UserChatLike",
+      "description": "Index privé des messages likés par un utilisateur.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "messageId", "createdAt"]
+    },
+    "SavedMessage": {
+      "title": "SavedMessage",
+      "description": "Message enregistré en favori dans l'espace privé de l'utilisateur.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "authorPhotoUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|https://.+)$"
+        },
+        "isVerifiedAuthor": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "messageCreatedAtMs": {
+          "type": "number"
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "messageId",
+        "authorName",
+        "authorHandle",
+        "authorPhotoUrl",
+        "text",
+        "messageCreatedAtMs",
+        "savedAt"
+      ]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Profil public non-PII d'un membre (compétences, domaine, bio, abonnés et badge admin).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|https://.+)$"
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "domain": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "skills": {
+          "type": "array",
+          "description": "Liste bornée de 0 à 8 compétences."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|https://.+)$"
+        },
+        "followersCount": {
+          "type": "number"
+        },
+        "followingCount": {
+          "type": "number"
+        },
+        "isVerified": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "handle",
+        "photoUrl",
+        "headline",
+        "domain",
+        "skills",
+        "bio",
+        "location",
+        "websiteUrl",
+        "followersCount",
+        "followingCount",
+        "isVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProfileFollower": {
+      "title": "ProfileFollower",
+      "description": "Trace atomique d'un abonnement sur un profil public.",
+      "type": "object",
+      "properties": {
+        "followerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["followerUid", "createdAt"]
+    },
+    "UserFollowing": {
+      "title": "UserFollowing",
+      "description": "Index privé des profils suivis par un utilisateur connecté.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "targetUid", "createdAt"]
     }
   },
   "firestore": {
@@ -415,6 +728,34 @@
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Liste des administrateurs supplémentaires (RBAC)."
+    },
+    "/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages texte publics du chat en direct et réponses."
+    },
+    "/chatMessages/{messageId}/likes/{likeUserId}": {
+      "schema": { "$ref": "#/entities/ChatLike" },
+      "description": "Likes atomiques par utilisateur sur chaque message."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Profils publics des membres (sans email ni PII)."
+    },
+    "/publicProfiles/{userId}/followers/{followerUid}": {
+      "schema": { "$ref": "#/entities/ProfileFollower" },
+      "description": "Abonnés atomiques par profil public."
+    },
+    "/users/{userId}/chatLikes/{messageId}": {
+      "schema": { "$ref": "#/entities/UserChatLike" },
+      "description": "Index privé des likes de l'utilisateur connecté."
+    },
+    "/users/{userId}/savedMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/SavedMessage" },
+      "description": "Messages du chat enregistrés par l'utilisateur connecté."
+    },
+    "/users/{userId}/following/{targetUid}": {
+      "schema": { "$ref": "#/entities/UserFollowing" },
+      "description": "Index privé des comptes suivis par l'utilisateur connecté."
     }
   }
 }

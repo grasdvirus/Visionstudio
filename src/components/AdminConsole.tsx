@@ -44,6 +44,7 @@ export function AdminConsole({
 }: AdminConsoleProps) {
   const [tab, setTab] = useState<AdminTab>('links');
   const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -67,9 +68,10 @@ export function AdminConsole({
       setProjects(data.projects);
       setSocials(data.socialLinks);
       setSubscribers(data.subscribers);
+      setHasLoaded(true);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
+        err instanceof Error && !err.message.startsWith('{')
           ? err.message
           : 'Impossible de charger les données administrateur.',
       );
@@ -115,12 +117,16 @@ export function AdminConsole({
     setSeeding(true);
     setErrorMsg(null);
     try {
-      await seedDemoContent(user.uid);
-      onNotify('Contenu initial enregistré en ligne.');
+      const result = await seedDemoContent(user.uid);
+      if (result.created > 0) {
+        onNotify(`${result.created} élément(s) initial(aux) enregistré(s) en ligne.`);
+      } else {
+        onNotify('Les données de départ existent déjà en ligne.');
+      }
       await handleRefreshAll();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
+        err instanceof Error && !err.message.startsWith('{')
           ? err.message
           : 'Erreur lors de l’initialisation des données.',
       );
@@ -214,7 +220,16 @@ export function AdminConsole({
           </div>
         ) : (
           <div className="space-y-6">
-            {!loading && isDatabaseEmpty && (
+            {errorMsg && (
+              <div
+                role="alert"
+                className="ui-card px-5 py-3.5 border-rose-200 bg-rose-50/90 text-xs font-bold text-[#991B1B]"
+              >
+                {errorMsg}
+              </div>
+            )}
+
+            {hasLoaded && !loading && !errorMsg && isDatabaseEmpty && (
               <div className="ui-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-bold text-[#111315]">

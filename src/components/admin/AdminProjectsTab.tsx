@@ -38,7 +38,7 @@ const EMPTY_PROJECT = {
   imageUrl: PROJECT_AI_IMAGE_PATH,
   layout: 'compact' as 'large' | 'compact',
   published: true,
-  order: 1,
+  order: 0,
 };
 
 export function AdminProjectsTab({
@@ -56,7 +56,7 @@ export function AdminProjectsTab({
 
   const openCreate = () => {
     setEditingId(null);
-    setForm({ ...EMPTY_PROJECT, order: projects.length + 1 });
+    setForm({ ...EMPTY_PROJECT, order: 0 });
     setErrorMsg(null);
     setShowForm(true);
   };

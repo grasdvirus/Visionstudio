@@ -81,6 +81,56 @@ export interface NewsletterSubscriber {
   createdAt?: { seconds: number; nanoseconds: number } | Date | null;
 }
 
+export interface ChatMessage {
+  id: string;
+  authorUid: string;
+  authorName: string;
+  authorHandle: string;
+  authorPhotoUrl: string;
+  isVerifiedAuthor?: boolean;
+  isPinned?: boolean;
+  pinnedAtMs?: number;
+  text: string;
+  likesCount: number;
+  replyToId?: string;
+  replyToAuthorName?: string;
+  replyToAuthorHandle?: string;
+  replyToText?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface SavedMessage {
+  id: string;
+  userId: string;
+  messageId: string;
+  authorName: string;
+  authorHandle: string;
+  authorPhotoUrl: string;
+  isVerifiedAuthor?: boolean;
+  text: string;
+  messageCreatedAtMs: number;
+  savedAt?: unknown;
+}
+
+export interface PublicProfile {
+  userId: string;
+  displayName: string;
+  handle: string;
+  photoUrl: string;
+  headline: string;
+  domain: string;
+  skills: string[];
+  bio: string;
+  location: string;
+  websiteUrl: string;
+  followersCount: number;
+  followingCount: number;
+  isVerified: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export const CATEGORY_LABELS: Record<AffiliateCategory, string> = {
   ia: 'Intelligence artificielle',
   saas: 'SaaS & Productivité',

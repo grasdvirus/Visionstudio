@@ -50,10 +50,44 @@ export interface PublicPortfolioData {
   hasCloudSocials: boolean;
 }
 
-function sortByOrder<T extends { order: number; title?: string; platform?: string }>(items: T[]): T[] {
+function toEpochMs(value: unknown): number {
+  if (!value) return 0;
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (typeof value === 'object') {
+    const maybe = value as { toMillis?: () => number; seconds?: number; nanoseconds?: number };
+    if (typeof maybe.toMillis === 'function') {
+      try {
+        return maybe.toMillis();
+      } catch {
+        return 0;
+      }
+    }
+    if (typeof maybe.seconds === 'number') {
+      return maybe.seconds * 1000 + Math.round((maybe.nanoseconds ?? 0) / 1e6);
+    }
+  }
+  return 0;
+}
+
+function sortByOrder<
+  T extends {
+    order: number;
+    title?: string;
+    platform?: string;
+    createdAt?: unknown;
+    updatedAt?: unknown;
+  },
+>(items: T[]): T[] {
   return [...items].sort((a, b) => {
     const diff = (a.order ?? 0) - (b.order ?? 0);
     if (diff !== 0) return diff;
+    const newestA = Math.max(toEpochMs(a.createdAt), toEpochMs(a.updatedAt));
+    const newestB = Math.max(toEpochMs(b.createdAt), toEpochMs(b.updatedAt));
+    if (newestB !== newestA) return newestB - newestA;
     return (a.title || a.platform || '').localeCompare(b.title || b.platform || '');
   });
 }
@@ -66,50 +100,54 @@ export async function fetchPublicPortfolioData(): Promise<PublicPortfolioData> {
     getDocs(query(collection(db, 'socialLinks'), where('published', '==', true), limit(20))),
   ]);
 
+  const hasCloudProfile = profileRes.status === 'fulfilled' && profileRes.value.exists();
+  const hasCloudLinks = linksRes.status === 'fulfilled' && !linksRes.value.empty;
+  const hasCloudProjects = projectsRes.status === 'fulfilled' && !projectsRes.value.empty;
+  const hasCloudSocials = socialsRes.status === 'fulfilled' && !socialsRes.value.empty;
+  const hasAnyCloudData = hasCloudProfile || hasCloudLinks || hasCloudProjects || hasCloudSocials;
+
   let profile = DEFAULT_PROFILE;
-  let hasCloudProfile = false;
-  if (profileRes.status === 'fulfilled' && profileRes.value.exists()) {
+  if (hasCloudProfile && profileRes.status === 'fulfilled') {
     const data = profileRes.value.data() as SiteProfile;
     profile = {
       ...DEFAULT_PROFILE,
       ...data,
       metrics: Array.isArray(data.metrics) ? data.metrics : DEFAULT_PROFILE.metrics,
     };
-    hasCloudProfile = true;
   } else if (profileRes.status === 'rejected') {
     console.warn('Site profile read skipped:', profileRes.reason);
   }
 
-  let affiliateLinks = DEFAULT_AFFILIATE_LINKS;
-  let hasCloudLinks = false;
-  if (linksRes.status === 'fulfilled' && !linksRes.value.empty) {
-    affiliateLinks = sortByOrder(
-      linksRes.value.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AffiliateLink, 'id'>) })),
-    );
-    hasCloudLinks = true;
-  } else if (linksRes.status === 'rejected') {
+  let affiliateLinks: AffiliateLink[] = hasAnyCloudData ? [] : DEFAULT_AFFILIATE_LINKS;
+  if (linksRes.status === 'fulfilled') {
+    if (!linksRes.value.empty || hasAnyCloudData) {
+      affiliateLinks = sortByOrder(
+        linksRes.value.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AffiliateLink, 'id'>) })),
+      );
+    }
+  } else {
     console.warn('Affiliate links read skipped:', linksRes.reason);
   }
 
-  let projects = DEFAULT_PROJECTS;
-  let hasCloudProjects = false;
-  if (projectsRes.status === 'fulfilled' && !projectsRes.value.empty) {
-    projects = sortByOrder(
-      projectsRes.value.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ProjectItem, 'id'>) })),
-    );
-    hasCloudProjects = true;
-  } else if (projectsRes.status === 'rejected') {
+  let projects: ProjectItem[] = hasAnyCloudData ? [] : DEFAULT_PROJECTS;
+  if (projectsRes.status === 'fulfilled') {
+    if (!projectsRes.value.empty || hasAnyCloudData) {
+      projects = sortByOrder(
+        projectsRes.value.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ProjectItem, 'id'>) })),
+      );
+    }
+  } else {
     console.warn('Projects read skipped:', projectsRes.reason);
   }
 
-  let socialLinks = DEFAULT_SOCIAL_LINKS;
-  let hasCloudSocials = false;
-  if (socialsRes.status === 'fulfilled' && !socialsRes.value.empty) {
-    socialLinks = sortByOrder(
-      socialsRes.value.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<SocialLink, 'id'>) })),
-    );
-    hasCloudSocials = true;
-  } else if (socialsRes.status === 'rejected') {
+  let socialLinks: SocialLink[] = hasAnyCloudData ? [] : DEFAULT_SOCIAL_LINKS;
+  if (socialsRes.status === 'fulfilled') {
+    if (!socialsRes.value.empty || hasAnyCloudData) {
+      socialLinks = sortByOrder(
+        socialsRes.value.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<SocialLink, 'id'>) })),
+      );
+    }
+  } else {
     console.warn('Social links read skipped:', socialsRes.reason);
   }
 
@@ -379,47 +417,95 @@ export async function deleteSubscriber(id: string): Promise<void> {
   }
 }
 
-export async function seedDemoContent(adminUid: string): Promise<void> {
+export async function seedDemoContent(adminUid: string): Promise<{ created: number; skipped: number }> {
   try {
+    const profileRef = doc(db, 'siteProfile', 'main');
+    const linkRefs = DEFAULT_AFFILIATE_LINKS.map((item) => ({
+      item,
+      ref: doc(db, 'affiliateLinks', item.id),
+    }));
+    const projectRefs = DEFAULT_PROJECTS.map((proj) => ({
+      proj,
+      ref: doc(db, 'projects', proj.id),
+    }));
+    const socialRefs = DEFAULT_SOCIAL_LINKS.map((soc) => ({
+      soc,
+      ref: doc(db, 'socialLinks', soc.id),
+    }));
+
+    const [profileSnap, linkSnaps, projectSnaps, socialSnaps] = await Promise.all([
+      getDoc(profileRef),
+      Promise.all(linkRefs.map(({ ref }) => getDoc(ref))),
+      Promise.all(projectRefs.map(({ ref }) => getDoc(ref))),
+      Promise.all(socialRefs.map(({ ref }) => getDoc(ref))),
+    ]);
+
     const batch = writeBatch(db);
-    const { sanitized: safeProfile } = validateProfileInput(DEFAULT_PROFILE);
-    batch.set(doc(db, 'siteProfile', 'main'), {
-      ...safeProfile,
-      ownerId: adminUid,
-      updatedAt: serverTimestamp(),
+    let created = 0;
+    let skipped = 0;
+
+    if (!profileSnap.exists()) {
+      const { sanitized: safeProfile } = validateProfileInput(DEFAULT_PROFILE);
+      batch.set(profileRef, {
+        ...safeProfile,
+        ownerId: adminUid,
+        updatedAt: serverTimestamp(),
+      });
+      created += 1;
+    } else {
+      skipped += 1;
+    }
+
+    linkRefs.forEach(({ item, ref }, index) => {
+      if (!linkSnaps[index].exists()) {
+        const { sanitized } = validateAffiliateLinkInput(item);
+        batch.set(ref, {
+          ...sanitized,
+          ownerId: adminUid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        created += 1;
+      } else {
+        skipped += 1;
+      }
     });
 
-    for (const item of DEFAULT_AFFILIATE_LINKS) {
-      const { sanitized } = validateAffiliateLinkInput(item);
-      batch.set(doc(db, 'affiliateLinks', item.id), {
-        ...sanitized,
-        ownerId: adminUid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+    projectRefs.forEach(({ proj, ref }, index) => {
+      if (!projectSnaps[index].exists()) {
+        const { sanitized } = validateProjectInput(proj);
+        batch.set(ref, {
+          ...sanitized,
+          ownerId: adminUid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        created += 1;
+      } else {
+        skipped += 1;
+      }
+    });
+
+    socialRefs.forEach(({ soc, ref }, index) => {
+      if (!socialSnaps[index].exists()) {
+        const { sanitized } = validateSocialInput(soc);
+        batch.set(ref, {
+          ...sanitized,
+          ownerId: adminUid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        created += 1;
+      } else {
+        skipped += 1;
+      }
+    });
+
+    if (created > 0) {
+      await batch.commit();
     }
 
-    for (const proj of DEFAULT_PROJECTS) {
-      const { sanitized } = validateProjectInput(proj);
-      batch.set(doc(db, 'projects', proj.id), {
-        ...sanitized,
-        ownerId: adminUid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    for (const soc of DEFAULT_SOCIAL_LINKS) {
-      const { sanitized } = validateSocialInput(soc);
-      batch.set(doc(db, 'socialLinks', soc.id), {
-        ...sanitized,
-        ownerId: adminUid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    await batch.commit();
+    return { created, skipped };
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'batch_seed');
   }
