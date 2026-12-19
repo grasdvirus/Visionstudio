@@ -1,0 +1,408 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Configuration éditoriale publique du portfolio (bio, hero, métriques, newsletter et transparence).",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nom court affiché dans la barre de navigation."
+        },
+        "creatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nom complet du créateur."
+        },
+        "roleHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Intitulé concis au-dessus du titre principal."
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Titre éditorial principal."
+        },
+        "heroLead": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420,
+          "description": "Introduction concise présentée sous le titre."
+        },
+        "bioExtended": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Présentation détaillée dans la section À propos."
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|/src/assets/images/[a-zA-Z0-9_\\-\\.]+|https://.+)$",
+          "description": "Chemin local ou URL HTTPS du visuel hero."
+        },
+        "primaryCtaLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Libellé du bouton d'action principal."
+        },
+        "newsletterTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Titre de la section newsletter."
+        },
+        "newsletterSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Description de la fréquence et du contenu de la newsletter."
+        },
+        "affiliationDisclosure": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360,
+          "description": "Mention transparente sur les liens affiliés."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Ville ou fuseau horaire optionnel."
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^(|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
+          "description": "Email de contact public optionnel."
+        },
+        "metrics": {
+          "type": "array",
+          "description": "Liste bornée de 0 à 4 indicateurs éditoriaux ({ label, value })."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de l'administrateur auteur de la mise à jour."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de dernière mise à jour."
+        }
+      },
+      "required": [
+        "brandName",
+        "creatorName",
+        "roleHeadline",
+        "heroTitle",
+        "heroLead",
+        "bioExtended",
+        "heroImageUrl",
+        "primaryCtaLabel",
+        "newsletterTitle",
+        "newsletterSubtitle",
+        "affiliationDisclosure",
+        "location",
+        "contactEmail",
+        "metrics",
+        "ownerId",
+        "updatedAt"
+      ]
+    },
+    "AffiliateLink": {
+      "title": "AffiliateLink",
+      "description": "Service ou outil recommandé avec lien d'affiliation et code promo optionnel.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ia", "saas", "dev", "creation", "autre"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 600,
+          "pattern": "^https://.+$"
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "offerLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "providerDomain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "url",
+        "promoCode",
+        "offerLabel",
+        "providerDomain",
+        "featured",
+        "published",
+        "order",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Projet sélectionné affiché dans la grille éditoriale et la lightbox de détail.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "year": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "tools": {
+          "type": "array",
+          "description": "Liste bornée de 0 à 8 outils."
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|https://.+)$"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|/src/assets/images/[a-zA-Z0-9_\\-\\.]+|https://.+)$"
+        },
+        "layout": {
+          "type": "string",
+          "enum": ["large", "compact"]
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "year",
+        "summary",
+        "description",
+        "role",
+        "tools",
+        "externalUrl",
+        "imageUrl",
+        "layout",
+        "published",
+        "order",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "Lien vers un réseau social ou une chaîne externe.",
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 600,
+          "pattern": "^https://.+$"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "platform",
+        "handle",
+        "url",
+        "published",
+        "order",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Inscription privée à la newsletter (création publique, lecture/suppression admin uniquement).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["portfolio_footer", "portfolio_hero"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "source", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Référence d'administrateur autorisé (non modifiable côté client).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/siteProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Profil éditorial public du site (document unique 'main')."
+    },
+    "/affiliateLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/AffiliateLink" },
+      "description": "Catalogue des outils et services affiliés."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Sélection de projets éditoriaux."
+    },
+    "/socialLinks/{socialId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Répertoire des réseaux sociaux."
+    },
+    "/newsletterSubscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Emails des inscrits à la newsletter (PII strictement isolée)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Liste des administrateurs supplémentaires (RBAC)."
+    }
+  }
+}

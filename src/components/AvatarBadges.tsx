@@ -1,0 +1,107 @@
+import { useMemo } from 'react';
+import {
+  Bot,
+  Code2,
+  Compass,
+  Github,
+  Globe,
+  Instagram,
+  Layers,
+  Linkedin,
+  Mail,
+  Palette,
+  Share2,
+  Sparkles,
+  Twitter,
+  Youtube,
+} from 'lucide-react';
+import type { AffiliateCategory } from '../types';
+
+const AVATAR_TONES = [
+  'bg-[#111315] text-white',
+  'bg-[#E6ECF2] text-[#111315]',
+  'bg-[#DCE6EE] text-[#111315]',
+  'bg-[#23272C] text-white',
+  'bg-[#EDF1F5] text-[#111315]',
+  'bg-[#D9E2EC] text-[#111315]',
+];
+
+function hashIndex(seed: string): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    h = (h * 31 + seed.charCodeAt(i)) % AVATAR_TONES.length;
+  }
+  return Math.abs(h);
+}
+
+interface ToolAvatarProps {
+  title: string;
+  category: AffiliateCategory;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+export function ToolAvatar({ title, category, size = 'md' }: ToolAvatarProps) {
+  const tone = useMemo(() => AVATAR_TONES[hashIndex(title)], [title]);
+  const sizeClass =
+    size === 'sm'
+      ? 'w-9 h-9 text-xs'
+      : size === 'lg'
+        ? 'w-12 h-12 text-sm'
+        : 'w-11 h-11 text-sm';
+
+  const Icon =
+    category === 'ia'
+      ? Sparkles
+      : category === 'saas'
+        ? Layers
+        : category === 'dev'
+          ? Code2
+          : category === 'creation'
+            ? Palette
+            : Bot;
+
+  return (
+    <div
+      className={`${sizeClass} ${tone} rounded-full flex items-center justify-center shrink-0 ring-1 ring-black/5`}
+      aria-hidden="true"
+    >
+      <Icon className={size === 'sm' ? 'w-4 h-4' : 'w-[18px] h-[18px]'} strokeWidth={1.8} />
+    </div>
+  );
+}
+
+interface SocialAvatarProps {
+  platform: string;
+  size?: 'sm' | 'md';
+}
+
+export function SocialAvatar({ platform, size = 'md' }: SocialAvatarProps) {
+  const lower = platform.toLowerCase();
+  const sizeClass = size === 'sm' ? 'w-9 h-9' : 'w-10 h-10';
+  const Icon = lower.includes('youtube')
+    ? Youtube
+    : lower.includes('linkedin')
+      ? Linkedin
+      : lower.includes('x') || lower.includes('twitter')
+        ? Twitter
+        : lower.includes('github')
+          ? Github
+          : lower.includes('insta')
+            ? Instagram
+            : lower.includes('mail') || lower.includes('news')
+              ? Mail
+              : lower.includes('web')
+                ? Compass
+                : lower.includes('share')
+                  ? Share2
+                  : Globe;
+
+  return (
+    <div
+      className={`${sizeClass} rounded-full bg-[#F4F6F8] border border-[#E5E9EE] text-[#111315] flex items-center justify-center shrink-0`}
+      aria-hidden="true"
+    >
+      <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+    </div>
+  );
+}

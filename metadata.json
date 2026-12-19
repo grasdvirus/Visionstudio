@@ -1,0 +1,6 @@
+{
+  "name": "Atelier Laurent",
+  "description": "Portfolio éditorial minimaliste réunissant outils IA, logiciels SaaS affiliés, projets sélectionnés, newsletter et réseaux sociaux, avec espace d'administration en ligne.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

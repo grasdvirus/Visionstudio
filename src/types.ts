@@ -1,0 +1,98 @@
+export type AffiliateCategory = 'ia' | 'saas' | 'dev' | 'creation' | 'autre';
+
+export interface MetricItem {
+  label: string;
+  value: string;
+}
+
+export interface SiteProfile {
+  brandName: string;
+  creatorName: string;
+  roleHeadline: string;
+  heroTitle: string;
+  heroLead: string;
+  bioExtended: string;
+  heroImageUrl: string;
+  primaryCtaLabel: string;
+  newsletterTitle: string;
+  newsletterSubtitle: string;
+  affiliationDisclosure: string;
+  location: string;
+  contactEmail: string;
+  metrics: MetricItem[];
+  ownerId?: string;
+  updatedAt?: unknown;
+}
+
+export interface AffiliateLink {
+  id: string;
+  title: string;
+  category: AffiliateCategory;
+  description: string;
+  url: string;
+  promoCode: string;
+  offerLabel: string;
+  providerDomain: string;
+  featured: boolean;
+  published: boolean;
+  order: number;
+  ownerId?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  category: string;
+  year: string;
+  summary: string;
+  description: string;
+  role: string;
+  tools: string[];
+  externalUrl: string;
+  imageUrl: string;
+  layout: 'large' | 'compact';
+  published: boolean;
+  order: number;
+  ownerId?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface SocialLink {
+  id: string;
+  platform: string;
+  handle: string;
+  url: string;
+  published: boolean;
+  order: number;
+  ownerId?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  source: 'portfolio_footer' | 'portfolio_hero';
+  createdAt?: { seconds: number; nanoseconds: number } | Date | null;
+}
+
+export const CATEGORY_LABELS: Record<AffiliateCategory, string> = {
+  ia: 'Intelligence artificielle',
+  saas: 'SaaS & Productivité',
+  dev: 'Développement & Cloud',
+  creation: 'Design & Création',
+  autre: 'Autres services',
+};
+
+export const CATEGORY_SHORT_LABELS: Record<AffiliateCategory, string> = {
+  ia: 'IA',
+  saas: 'SaaS',
+  dev: 'Dev',
+  creation: 'Création',
+  autre: 'Autre',
+};
+
+export const ADMIN_EMAIL = 'visiostud8@gmail.com';

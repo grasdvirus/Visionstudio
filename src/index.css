@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #EBF0F4;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F4F6F8;
+  --color-line: #E5E9EE;
+  --color-ink: #111315;
+  --color-muted: #7C8591;
+  --color-muted-strong: #565F6B;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Soft cool geometric facet grid backdrop inspired by the reference screenshot */
+.ui-backdrop {
+  background-color: #EBF0F4;
+  background-image:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(235, 240, 244, 0) 48%),
+    url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h180v180H0z' fill='none'/%3E%3Cpath d='M0 0h90v90H0zM90 90h90v90H90zM0 90l90-90M90 180l90-90M0 180L180 0' stroke='%23CFD7DF' stroke-width='0.7' fill='none' opacity='0.48'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 240px 240px;
+  background-attachment: fixed;
+}
+
+.ui-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E8ECEF;
+  border-radius: 26px;
+  box-shadow: 0 2px 10px rgba(17, 19, 21, 0.025);
+}
+
+.ui-card-soft {
+  background-color: #F4F6F8;
+  border: 1px solid #E8ECEF;
+  border-radius: 20px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly for horizontal pill carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

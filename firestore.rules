@@ -1,0 +1,280 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Primitive Helpers
+    // ------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'visiostud8@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string && url.size() >= 8 && url.size() <= 600 && url.matches('^https://.+$');
+    }
+
+    function isOptionalHttpsUrl(url) {
+      return url is string && url.size() <= 600 && (url == '' || url.matches('^https://.+$'));
+    }
+
+    function isOptionalMediaUrl(url) {
+      return url is string && url.size() <= 600 && (
+        url == '' ||
+        url.matches('^/src/assets/images/[a-zA-Z0-9_\\-\\.]+$') ||
+        url.matches('^https://.+$')
+      );
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isOptionalEmail(email) {
+      return email is string && email.size() <= 160 && (
+        email == '' || email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Blueprints
+    // ------------------------------------------------------------------------
+    function isValidMetricItem(item) {
+      return item is map &&
+        item.keys().hasAll(['label', 'value']) &&
+        item.keys().hasOnly(['label', 'value']) &&
+        item.label is string && item.label.size() >= 1 && item.label.size() <= 40 &&
+        item.value is string && item.value.size() >= 1 && item.value.size() <= 24;
+    }
+
+    function isValidMetricsList(metrics) {
+      return metrics is list && metrics.size() <= 4 && (
+        metrics.size() == 0 || isValidMetricItem(metrics[0])
+      );
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+          'brandName', 'creatorName', 'roleHeadline', 'heroTitle', 'heroLead',
+          'bioExtended', 'heroImageUrl', 'primaryCtaLabel', 'newsletterTitle',
+          'newsletterSubtitle', 'affiliationDisclosure', 'location', 'contactEmail',
+          'metrics', 'ownerId', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName', 'creatorName', 'roleHeadline', 'heroTitle', 'heroLead',
+          'bioExtended', 'heroImageUrl', 'primaryCtaLabel', 'newsletterTitle',
+          'newsletterSubtitle', 'affiliationDisclosure', 'location', 'contactEmail',
+          'metrics', 'ownerId', 'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80 &&
+        data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+        data.roleHeadline is string && data.roleHeadline.size() >= 1 && data.roleHeadline.size() <= 120 &&
+        data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 140 &&
+        data.heroLead is string && data.heroLead.size() >= 1 && data.heroLead.size() <= 420 &&
+        data.bioExtended is string && data.bioExtended.size() >= 1 && data.bioExtended.size() <= 1500 &&
+        isOptionalMediaUrl(data.heroImageUrl) &&
+        data.primaryCtaLabel is string && data.primaryCtaLabel.size() >= 1 && data.primaryCtaLabel.size() <= 40 &&
+        data.newsletterTitle is string && data.newsletterTitle.size() >= 1 && data.newsletterTitle.size() <= 120 &&
+        data.newsletterSubtitle is string && data.newsletterSubtitle.size() >= 1 && data.newsletterSubtitle.size() <= 320 &&
+        data.affiliationDisclosure is string && data.affiliationDisclosure.size() >= 1 && data.affiliationDisclosure.size() <= 360 &&
+        data.location is string && data.location.size() <= 80 &&
+        isOptionalEmail(data.contactEmail) &&
+        isValidMetricsList(data.metrics) &&
+        data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAffiliateLink(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'description', 'url', 'promoCode', 'offerLabel',
+          'providerDomain', 'featured', 'published', 'order', 'ownerId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'description', 'url', 'promoCode', 'offerLabel',
+          'providerDomain', 'featured', 'published', 'order', 'ownerId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.category in ['ia', 'saas', 'dev', 'creation', 'autre'] &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 360 &&
+        isValidHttpsUrl(data.url) &&
+        data.promoCode is string && data.promoCode.size() <= 40 &&
+        data.offerLabel is string && data.offerLabel.size() <= 80 &&
+        data.providerDomain is string && data.providerDomain.size() >= 1 && data.providerDomain.size() <= 80 &&
+        data.featured is bool &&
+        data.published is bool &&
+        data.order is number && data.order >= 0 && data.order <= 9999 &&
+        data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidToolsList(tools) {
+      return tools is list && tools.size() <= 8 && (
+        tools.size() == 0 || (tools[0] is string && tools[0].size() >= 1 && tools[0].size() <= 40)
+      );
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'year', 'summary', 'description', 'role', 'tools',
+          'externalUrl', 'imageUrl', 'layout', 'published', 'order', 'ownerId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'year', 'summary', 'description', 'role', 'tools',
+          'externalUrl', 'imageUrl', 'layout', 'published', 'order', 'ownerId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.year is string && data.year.size() >= 4 && data.year.size() <= 12 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 2000 &&
+        data.role is string && data.role.size() <= 80 &&
+        isValidToolsList(data.tools) &&
+        isOptionalHttpsUrl(data.externalUrl) &&
+        isOptionalMediaUrl(data.imageUrl) &&
+        data.layout in ['large', 'compact'] &&
+        data.published is bool &&
+        data.order is number && data.order >= 0 && data.order <= 9999 &&
+        data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidSocialLink(data) {
+      return data.keys().hasAll([
+          'platform', 'handle', 'url', 'published', 'order', 'ownerId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'platform', 'handle', 'url', 'published', 'order', 'ownerId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 50 &&
+        data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 80 &&
+        isValidHttpsUrl(data.url) &&
+        data.published is bool &&
+        data.order is number && data.order >= 0 && data.order <= 9999 &&
+        data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidSubscriber(data) {
+      return data.keys().hasAll(['email', 'source', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'source', 'createdAt']) &&
+        isValidEmail(data.email) &&
+        data.source in ['portfolio_footer', 'portfolio_hero'] &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+    match /siteProfile/{profileId} {
+      allow get: if isValidId(profileId) && profileId == 'main';
+      allow list: if false;
+      allow create: if isValidId(profileId) && profileId == 'main' &&
+        isValidSiteProfile(incoming()) && isAdmin();
+      allow update: if isValidId(profileId) && profileId == 'main' &&
+        isValidSiteProfile(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'creatorName', 'roleHeadline', 'heroTitle', 'heroLead',
+          'bioExtended', 'heroImageUrl', 'primaryCtaLabel', 'newsletterTitle',
+          'newsletterSubtitle', 'affiliationDisclosure', 'location', 'contactEmail',
+          'metrics', 'ownerId', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /affiliateLinks/{linkId} {
+      allow get: if isValidId(linkId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(linkId) && isValidAffiliateLink(incoming()) &&
+        incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidAffiliateLink(incoming()) && isValidId(linkId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'description', 'url', 'promoCode', 'offerLabel',
+          'providerDomain', 'featured', 'published', 'order', 'updatedAt'
+        ]);
+      allow delete: if isValidId(linkId) && isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(projectId) && isValidProject(incoming()) &&
+        incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidProject(incoming()) && isValidId(projectId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'year', 'summary', 'description', 'role', 'tools',
+          'externalUrl', 'imageUrl', 'layout', 'published', 'order', 'updatedAt'
+        ]);
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /socialLinks/{socialId} {
+      allow get: if isValidId(socialId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(socialId) && isValidSocialLink(incoming()) &&
+        incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidSocialLink(incoming()) && isValidId(socialId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'platform', 'handle', 'url', 'published', 'order', 'updatedAt'
+        ]);
+      allow delete: if isValidId(socialId) && isAdmin();
+    }
+
+    match /newsletterSubscribers/{subscriberId} {
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId) && isValidSubscriber(incoming());
+      allow update: if false;
+      allow delete: if isValidId(subscriberId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isVerifiedUser() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
