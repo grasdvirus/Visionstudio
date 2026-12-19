@@ -11,6 +11,7 @@ import {
   updateProject,
 } from '../../services/portfolioService';
 import type { ProjectItem } from '../../types';
+import { MediaUploadField } from './MediaUploadField';
 
 interface AdminProjectsTabProps {
   projects: ProjectItem[];
@@ -281,16 +282,12 @@ export function AdminProjectsTab({
           </div>
 
           <div className="space-y-2">
-            <label className="block space-y-1.5">
-              <span className="text-xs font-medium text-[#111315]">Visuel (URL https:// ou preset)</span>
-              <input
-                type="text"
-                maxLength={600}
-                value={form.imageUrl}
-                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                className="w-full px-3.5 py-2 bg-white border border-[#E5E9EE] rounded-xl text-xs font-mono focus:outline-none focus:border-[#111315]"
-              />
-            </label>
+            <MediaUploadField
+              label="Visuel ou vidéo du projet"
+              value={form.imageUrl}
+              onChange={(url) => setForm({ ...form, imageUrl: url })}
+              folder="projects"
+            />
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="text-[#7C8591]">Visuels inclus :</span>
               {IMAGE_PRESETS.map((preset) => (
@@ -298,7 +295,7 @@ export function AdminProjectsTab({
                   key={preset.label}
                   type="button"
                   onClick={() => setForm({ ...form, imageUrl: preset.url })}
-                  className="underline underline-offset-4 text-[#111315] hover:text-[#111315] cursor-pointer"
+                  className="underline underline-offset-4 text-[#111315] hover:opacity-70 cursor-pointer"
                 >
                   {preset.label}
                 </button>

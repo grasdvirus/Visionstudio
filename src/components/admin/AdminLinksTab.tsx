@@ -10,6 +10,7 @@ import {
   type AffiliateCategory,
   type AffiliateLink,
 } from '../../types';
+import { MediaUploadField } from './MediaUploadField';
 
 interface AdminLinksTabProps {
   links: AffiliateLink[];
@@ -25,6 +26,7 @@ const EMPTY_FORM = {
   url: 'https://',
   promoCode: '',
   offerLabel: '',
+  mediaUrl: '',
   featured: false,
   published: true,
   order: 1,
@@ -54,6 +56,7 @@ export function AdminLinksTab({ links, adminUid, onChanged, onNotify }: AdminLin
       url: item.url,
       promoCode: item.promoCode,
       offerLabel: item.offerLabel,
+      mediaUrl: item.mediaUrl || '',
       featured: item.featured,
       published: item.published,
       order: item.order,
@@ -93,6 +96,7 @@ export function AdminLinksTab({ links, adminUid, onChanged, onNotify }: AdminLin
         url: item.url,
         promoCode: item.promoCode,
         offerLabel: item.offerLabel,
+        mediaUrl: item.mediaUrl || '',
         featured: item.featured,
         published: !item.published,
         order: item.order,
@@ -113,6 +117,7 @@ export function AdminLinksTab({ links, adminUid, onChanged, onNotify }: AdminLin
         url: item.url,
         promoCode: item.promoCode,
         offerLabel: item.offerLabel,
+        mediaUrl: item.mediaUrl || '',
         featured: !item.featured,
         published: item.published,
         order: item.order,
@@ -278,6 +283,13 @@ export function AdminLinksTab({ links, adminUid, onChanged, onNotify }: AdminLin
               />
             </label>
           </div>
+
+          <MediaUploadField
+            label="Visuel ou vidéo de présentation (optionnel)"
+            value={form.mediaUrl}
+            onChange={(url) => setForm({ ...form, mediaUrl: url })}
+            folder="links"
+          />
 
           <div className="flex flex-wrap items-center gap-6 pt-1">
             <label className="inline-flex items-center gap-2 text-xs text-[#111315] cursor-pointer">

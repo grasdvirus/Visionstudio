@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { saveSiteProfile } from '../../services/portfolioService';
 import type { SiteProfile } from '../../types';
+import { MediaUploadField } from './MediaUploadField';
 
 interface AdminProfileTabProps {
   initialProfile: SiteProfile;
@@ -174,16 +175,13 @@ export function AdminProfileTab({
         </label>
       </div>
 
-      <label className="block space-y-1.5">
-        <span className="text-xs font-medium text-[#111315]">Image Hero (URL https:// ou asset local)</span>
-        <input
-          type="text"
-          maxLength={600}
-          value={form.heroImageUrl}
-          onChange={(e) => setForm({ ...form, heroImageUrl: e.target.value })}
-          className="w-full px-3.5 py-2 bg-[#F4F6F8] border border-[#E5E9EE] rounded-xl text-xs font-mono focus:outline-none focus:border-[#111315]"
-        />
-      </label>
+      <MediaUploadField
+        label="Photo ou vidéo de profil (avatar & aperçu)"
+        value={form.heroImageUrl}
+        onChange={(url) => setForm({ ...form, heroImageUrl: url })}
+        folder="profile"
+        aspectClass="aspect-square max-w-[200px]"
+      />
 
       <div className="pt-4 border-t border-[#E5E9EE] space-y-4">
         <p className="text-xs font-mono text-[#7C8591]">Repères chiffrés (4 maximum)</p>

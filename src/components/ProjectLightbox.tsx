@@ -70,6 +70,7 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
                   src={project.imageUrl}
                   alt={project.title}
                   fallbackTitle={project.title}
+                  interactiveVideo
                   className="w-full h-full object-cover"
                 />
               </div>

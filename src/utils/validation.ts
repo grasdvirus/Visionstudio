@@ -158,6 +158,7 @@ export function validateAffiliateLinkInput(
   sanitized: Omit<AffiliateLink, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>;
 } {
   const url = input.url.trim().slice(0, LIMITS.url);
+  const mediaUrl = (input.mediaUrl || '').trim().slice(0, LIMITS.url);
   const sanitized = {
     title: input.title.trim().slice(0, LIMITS.linkTitle),
     category: AFFILIATE_CATEGORIES.includes(input.category) ? input.category : 'autre',
@@ -166,6 +167,7 @@ export function validateAffiliateLinkInput(
     promoCode: input.promoCode.trim().slice(0, LIMITS.promoCode),
     offerLabel: input.offerLabel.trim().slice(0, LIMITS.offerLabel),
     providerDomain: extractDomain(url),
+    mediaUrl,
     featured: Boolean(input.featured),
     published: Boolean(input.published),
     order: Math.max(0, Math.min(9999, Number.isFinite(Number(input.order)) ? Math.round(Number(input.order)) : 0)),
@@ -175,6 +177,8 @@ export function validateAffiliateLinkInput(
   if (!sanitized.description) return { error: 'Une courte description est requise.', sanitized };
   const urlErr = validateHttpsUrl(sanitized.url, 'Le lien affilié');
   if (urlErr) return { error: urlErr, sanitized };
+  const mediaErr = validateOptionalMediaUrl(sanitized.mediaUrl);
+  if (mediaErr) return { error: mediaErr, sanitized };
 
   return { error: null, sanitized };
 }
@@ -226,10 +230,12 @@ export function validateSocialInput(
   error: string | null;
   sanitized: Omit<SocialLink, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>;
 } {
+  const avatarUrl = (input.avatarUrl || '').trim().slice(0, LIMITS.url);
   const sanitized = {
     platform: input.platform.trim().slice(0, LIMITS.socialPlatform),
     handle: input.handle.trim().slice(0, LIMITS.socialHandle),
     url: input.url.trim().slice(0, LIMITS.url),
+    avatarUrl,
     published: Boolean(input.published),
     order: Math.max(0, Math.min(9999, Number.isFinite(Number(input.order)) ? Math.round(Number(input.order)) : 0)),
   };
@@ -238,6 +244,8 @@ export function validateSocialInput(
   if (!sanitized.handle) return { error: 'L’identifiant affiché est requis.', sanitized };
   const urlErr = validateHttpsUrl(sanitized.url, 'L’URL du profil');
   if (urlErr) return { error: urlErr, sanitized };
+  const mediaErr = validateOptionalMediaUrl(sanitized.avatarUrl);
+  if (mediaErr) return { error: mediaErr, sanitized };
 
   return { error: null, sanitized };
 }

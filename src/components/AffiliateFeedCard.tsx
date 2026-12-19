@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Link2, Repeat2 } from 'lucide-react';
 import { CATEGORY_SHORT_LABELS, type AffiliateLink } from '../types';
 import { ToolAvatar } from './AvatarBadges';
+import { SmartImage } from './SmartImage';
 import { EDITORIAL_EASE } from './MotionPrimitives';
 
 interface AffiliateFeedCardProps {
@@ -114,6 +115,19 @@ export function AffiliateFeedCard({
         <p className="mt-3.5 text-sm text-[#2A2F35] leading-relaxed">
           {link.description}
         </p>
+
+        {/* Optional uploaded image or video preview */}
+        {link.mediaUrl && (
+          <div className="mt-3.5 rounded-2xl overflow-hidden border border-[#E8ECEF] bg-[#F4F6F8] aspect-[16/9]">
+            <SmartImage
+              src={link.mediaUrl}
+              alt={link.title}
+              fallbackTitle={link.title}
+              interactiveVideo
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
 
         {/* Optional offer / copyable promo code pill */}
         {(link.offerLabel || link.promoCode) && (

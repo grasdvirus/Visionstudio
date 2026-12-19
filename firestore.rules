@@ -118,7 +118,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'title', 'category', 'description', 'url', 'promoCode', 'offerLabel',
-          'providerDomain', 'featured', 'published', 'order', 'ownerId',
+          'providerDomain', 'mediaUrl', 'featured', 'published', 'order', 'ownerId',
           'createdAt', 'updatedAt'
         ]) &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
@@ -128,6 +128,7 @@ service cloud.firestore {
         data.promoCode is string && data.promoCode.size() <= 40 &&
         data.offerLabel is string && data.offerLabel.size() <= 80 &&
         data.providerDomain is string && data.providerDomain.size() >= 1 && data.providerDomain.size() <= 80 &&
+        (!('mediaUrl' in data) || isOptionalMediaUrl(data.mediaUrl)) &&
         data.featured is bool &&
         data.published is bool &&
         data.order is number && data.order >= 0 && data.order <= 9999 &&
@@ -176,12 +177,13 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'platform', 'handle', 'url', 'published', 'order', 'ownerId',
+          'platform', 'handle', 'url', 'avatarUrl', 'published', 'order', 'ownerId',
           'createdAt', 'updatedAt'
         ]) &&
         data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 50 &&
         data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 80 &&
         isValidHttpsUrl(data.url) &&
+        (!('avatarUrl' in data) || isOptionalMediaUrl(data.avatarUrl)) &&
         data.published is bool &&
         data.order is number && data.order >= 0 && data.order <= 9999 &&
         data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
@@ -227,7 +229,7 @@ service cloud.firestore {
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'category', 'description', 'url', 'promoCode', 'offerLabel',
-          'providerDomain', 'featured', 'published', 'order', 'updatedAt'
+          'providerDomain', 'mediaUrl', 'featured', 'published', 'order', 'updatedAt'
         ]);
       allow delete: if isValidId(linkId) && isAdmin();
     }
@@ -258,7 +260,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'platform', 'handle', 'url', 'published', 'order', 'updatedAt'
+          'platform', 'handle', 'url', 'avatarUrl', 'published', 'order', 'updatedAt'
         ]);
       allow delete: if isValidId(socialId) && isAdmin();
     }

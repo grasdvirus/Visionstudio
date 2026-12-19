@@ -6,6 +6,7 @@ import {
   updateSocialLink,
 } from '../../services/portfolioService';
 import type { SocialLink } from '../../types';
+import { MediaUploadField } from './MediaUploadField';
 
 interface AdminSocialsTabProps {
   socials: SocialLink[];
@@ -18,6 +19,7 @@ const EMPTY_SOCIAL = {
   platform: '',
   handle: '',
   url: 'https://',
+  avatarUrl: '',
   published: true,
   order: 1,
 };
@@ -48,6 +50,7 @@ export function AdminSocialsTab({
       platform: item.platform,
       handle: item.handle,
       url: item.url,
+      avatarUrl: item.avatarUrl || '',
       published: item.published,
       order: item.order,
     });
@@ -169,6 +172,14 @@ export function AdminSocialsTab({
               className="w-full px-3.5 py-2 bg-white border border-[#E5E9EE] rounded-xl text-sm font-mono focus:outline-none focus:border-[#111315]"
             />
           </label>
+          <MediaUploadField
+            label="Icône, photo ou boucle vidéo (optionnel)"
+            value={form.avatarUrl}
+            onChange={(url) => setForm({ ...form, avatarUrl: url })}
+            folder="socials"
+            aspectClass="aspect-square max-w-[160px]"
+          />
+
           <div className="flex flex-wrap items-center gap-6">
             <label className="block space-y-1.5 w-28">
               <span className="text-xs font-medium text-[#111315]">Ordre</span>

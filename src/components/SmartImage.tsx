@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Layers } from 'lucide-react';
+import { isVideoMediaUrl } from '../services/storageService';
 
 interface SmartImageProps {
   src: string;
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  interactiveVideo?: boolean;
 }
 
 export function SmartImage({
@@ -13,6 +15,7 @@ export function SmartImage({
   alt,
   className = 'w-full h-full object-cover',
   fallbackTitle,
+  interactiveVideo = false,
 }: SmartImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -24,6 +27,23 @@ export function SmartImage({
           {fallbackTitle || alt}
         </p>
       </div>
+    );
+  }
+
+  if (isVideoMediaUrl(src)) {
+    return (
+      <video
+        src={src}
+        aria-label={alt}
+        className={className}
+        playsInline
+        preload="metadata"
+        controls={interactiveVideo}
+        muted={!interactiveVideo}
+        autoPlay={!interactiveVideo}
+        loop={!interactiveVideo}
+        onError={() => setFailed(true)}
+      />
     );
   }
 

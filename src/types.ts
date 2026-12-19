@@ -33,6 +33,7 @@ export interface AffiliateLink {
   promoCode: string;
   offerLabel: string;
   providerDomain: string;
+  mediaUrl?: string;
   featured: boolean;
   published: boolean;
   order: number;
@@ -65,6 +66,7 @@ export interface SocialLink {
   platform: string;
   handle: string;
   url: string;
+  avatarUrl?: string;
   published: boolean;
   order: number;
   ownerId?: string;

@@ -120,7 +120,7 @@ export function RightDiscoveryPanel({
         <div className="divide-y divide-[#F0F2F5]">
           {socialLinks.map((social) => (
             <div key={social.id} className="py-3 first:pt-1 last:pb-1 flex items-center gap-3">
-              <SocialAvatar platform={social.platform} />
+              <SocialAvatar platform={social.platform} avatarUrl={social.avatarUrl} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[#111315] truncate leading-tight">
                   {social.platform}

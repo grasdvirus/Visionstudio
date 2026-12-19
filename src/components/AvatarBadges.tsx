@@ -16,6 +16,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import type { AffiliateCategory } from '../types';
+import { SmartImage } from './SmartImage';
 
 const AVATAR_TONES = [
   'bg-[#111315] text-white',
@@ -72,12 +73,29 @@ export function ToolAvatar({ title, category, size = 'md' }: ToolAvatarProps) {
 
 interface SocialAvatarProps {
   platform: string;
+  avatarUrl?: string;
   size?: 'sm' | 'md';
 }
 
-export function SocialAvatar({ platform, size = 'md' }: SocialAvatarProps) {
+export function SocialAvatar({ platform, avatarUrl, size = 'md' }: SocialAvatarProps) {
   const lower = platform.toLowerCase();
   const sizeClass = size === 'sm' ? 'w-9 h-9' : 'w-10 h-10';
+
+  if (avatarUrl) {
+    return (
+      <div
+        className={`${sizeClass} rounded-full overflow-hidden border border-[#E5E9EE] bg-[#F4F6F8] shrink-0`}
+      >
+        <SmartImage
+          src={avatarUrl}
+          alt={platform}
+          fallbackTitle={platform.slice(0, 1)}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
+
   const Icon = lower.includes('youtube')
     ? Youtube
     : lower.includes('linkedin')

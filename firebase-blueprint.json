@@ -156,6 +156,12 @@
           "minLength": 1,
           "maxLength": 80
         },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|/src/assets/images/[a-zA-Z0-9_\\-\\.]+|https://.+)$",
+          "description": "Image ou vidéo optionnelle illustrant le service affilié."
+        },
         "featured": {
           "type": "boolean"
         },
@@ -307,6 +313,12 @@
           "minLength": 8,
           "maxLength": 600,
           "pattern": "^https://.+$"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^(|/src/assets/images/[a-zA-Z0-9_\\-\\.]+|https://.+)$",
+          "description": "Image ou vidéo optionnelle illustrant le réseau social."
         },
         "published": {
           "type": "boolean"
