@@ -10,15 +10,20 @@ import {
   fetchAdminAllData,
   seedDemoContent,
 } from '../services/portfolioService';
+import { DEFAULT_HOME_CONFIG, fetchAdminHomeData } from '../services/homeService';
 import { DEFAULT_PROFILE } from '../data/defaultContent';
 import {
   ADMIN_EMAIL,
+  type AdBanner,
   type AffiliateLink,
+  type HomeConfig,
   type NewsletterSubscriber,
   type ProjectItem,
   type SiteProfile,
   type SocialLink,
 } from '../types';
+import { AdminHomeTab } from './admin/AdminHomeTab';
+import { AdminAdsTab } from './admin/AdminAdsTab';
 import { AdminLinksTab } from './admin/AdminLinksTab';
 import { AdminProjectsTab } from './admin/AdminProjectsTab';
 import { AdminProfileTab } from './admin/AdminProfileTab';
@@ -33,7 +38,7 @@ interface AdminConsoleProps {
   onNotify: (msg: string) => void;
 }
 
-type AdminTab = 'links' | 'projects' | 'profile' | 'socials' | 'newsletter';
+type AdminTab = 'home' | 'ads' | 'links' | 'projects' | 'profile' | 'socials' | 'newsletter';
 
 export function AdminConsole({
   user,
@@ -42,13 +47,15 @@ export function AdminConsole({
   onPublicDataChanged,
   onNotify,
 }: AdminConsoleProps) {
-  const [tab, setTab] = useState<AdminTab>('links');
+  const [tab, setTab] = useState<AdminTab>('home');
   const [loading, setLoading] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [homeConfig, setHomeConfig] = useState<HomeConfig>(DEFAULT_HOME_CONFIG);
+  const [adBanners, setAdBanners] = useState<AdBanner[]>([]);
   const [profile, setProfile] = useState<SiteProfile | null>(null);
   const [links, setLinks] = useState<AffiliateLink[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -62,12 +69,17 @@ export function AdminConsole({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const data = await fetchAdminAllData();
+      const [data, homeData] = await Promise.all([
+        fetchAdminAllData(),
+        fetchAdminHomeData(),
+      ]);
       setProfile(data.profile);
       setLinks(data.affiliateLinks);
       setProjects(data.projects);
       setSocials(data.socialLinks);
       setSubscribers(data.subscribers);
+      setHomeConfig(homeData.homeConfig);
+      setAdBanners(homeData.adBanners);
       setHasLoaded(true);
     } catch (err) {
       setErrorMsg(
@@ -183,8 +195,8 @@ export function AdminConsole({
               Connexion administrateur
             </h1>
             <p className="mt-3 text-sm text-[#565F6B] leading-relaxed">
-              Connectez-vous avec votre compte Google autorisé ({ADMIN_EMAIL}) pour gérer vos liens
-              d’affiliation, projets, réseaux sociaux et abonnés newsletter.
+              Connectez-vous avec votre compte Google autorisé ({ADMIN_EMAIL}) pour gérer votre
+              Accueil, vos publicités, liens d’affiliation, jeux (Game), réseaux sociaux et abonnés.
             </p>
             <button
               type="button"
@@ -259,8 +271,10 @@ export function AdminConsole({
               >
                 {(
                   [
+                    { key: 'home', label: 'Accueil' },
+                    { key: 'ads', label: `Publicités (${adBanners.length})` },
                     { key: 'links', label: `Liens (${links.length})` },
-                    { key: 'projects', label: `Projets (${projects.length})` },
+                    { key: 'projects', label: `Game (${projects.length})` },
                     { key: 'profile', label: 'Profil' },
                     { key: 'socials', label: `Réseaux (${socials.length})` },
                     { key: 'newsletter', label: `Newsletter (${subscribers.length})` },
@@ -307,6 +321,24 @@ export function AdminConsole({
                 </div>
               ) : (
                 <>
+                  {tab === 'home' && (
+                    <AdminHomeTab
+                      initialConfig={homeConfig}
+                      links={links}
+                      projects={projects}
+                      adminUid={user.uid}
+                      onChanged={handleRefreshAll}
+                      onNotify={onNotify}
+                    />
+                  )}
+                  {tab === 'ads' && (
+                    <AdminAdsTab
+                      ads={adBanners}
+                      adminUid={user.uid}
+                      onChanged={handleRefreshAll}
+                      onNotify={onNotify}
+                    />
+                  )}
                   {tab === 'links' && (
                     <AdminLinksTab
                       links={links}

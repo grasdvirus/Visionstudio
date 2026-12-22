@@ -57,7 +57,7 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Fermer la fiche projet"
+                aria-label="Fermer la fiche du jeu"
                 className="w-8 h-8 rounded-full bg-[#F4F6F8] hover:bg-[#E5E9EE] flex items-center justify-center text-[#111315] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -110,14 +110,14 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
                   >
                     Fermer
                   </button>
-                  {project.externalUrl && (
+                  {project.externalUrl && project.externalUrl.startsWith('https://') && (
                     <a
                       href={project.externalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#111315] text-white text-xs font-semibold hover:bg-[#272A2E] transition-colors"
                     >
-                      <span>Visiter le projet</span>
+                      <span>Commencer la partie</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   )}

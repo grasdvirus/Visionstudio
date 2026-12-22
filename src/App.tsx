@@ -15,8 +15,13 @@ import {
   testConnection,
 } from './lib/firebase';
 import { fetchPublicPortfolioData } from './services/portfolioService';
+import { DEFAULT_HOME_CONFIG, fetchPublicHomeData } from './services/homeService';
 import {
-  subscribeChatPreview,
+  GENERAL_COMMUNITY_ID,
+  subscribeChatCommunities,
+  subscribeUserJoinedCommunities,
+} from './services/communityService';
+import {
   subscribePinnedMessages,
   subscribeUnreadMessagesSince,
   subscribeUserChatLikes,
@@ -33,9 +38,12 @@ import { useTheme } from './hooks/useTheme';
 import { readPortfolioCache, writePortfolioCache } from './utils/portfolioCache';
 import {
   CATEGORY_SHORT_LABELS,
+  type AdBanner,
   type AffiliateCategory,
   type AffiliateLink,
+  type ChatCommunity,
   type ChatMessage,
+  type HomeConfig,
   type ProjectItem,
   type PublicProfile,
   type SavedMessage,
@@ -53,18 +61,18 @@ import { RightDiscoveryPanel } from './components/RightDiscoveryPanel';
 import { ProjectLightbox } from './components/ProjectLightbox';
 import { AdminConsole } from './components/AdminConsole';
 import { LiquidGlassMenu } from './components/LiquidGlassMenu';
-import { LiveChatFeed } from './components/LiveChatSection';
+import { HomeFeedSection } from './components/HomeFeedSection';
 import { ChatFullPage } from './components/ChatFullPage';
 import { MemberProfileModal, type MemberModalTarget } from './components/MemberProfileModal';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { EDITORIAL_EASE } from './components/MotionPrimitives';
 
-type FeedTab = 'chat' | 'outils' | 'projets' | 'apropos';
+type FeedTab = 'accueil' | 'outils' | 'game' | 'apropos';
 
 const FEED_TABS: Array<{ key: FeedTab; label: string }> = [
-  { key: 'chat', label: 'Chat' },
+  { key: 'accueil', label: 'Accueil' },
   { key: 'outils', label: 'Outils' },
-  { key: 'projets', label: 'Projets' },
+  { key: 'game', label: 'Game' },
   { key: 'apropos', label: 'À propos' },
 ];
 
@@ -92,7 +100,7 @@ function PortfolioApp() {
   );
   const [loading, setLoading] = useState(() => initialCache === null);
 
-  const [activeTab, setActiveTab] = useState<FeedTab>('chat');
+  const [activeTab, setActiveTab] = useState<FeedTab>('accueil');
   const [selectedCategory, setSelectedCategory] = useState<'all' | AffiliateCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -100,12 +108,15 @@ function PortfolioApp() {
   const [showGlassMenu, setShowGlassMenu] = useState(false);
   const [showChatPage, setShowChatPage] = useState(false);
   const [chatInitialTab, setChatInitialTab] = useState<'recent' | 'saved'>('recent');
+  const [activeCommunityId, setActiveCommunityId] = useState<string>(GENERAL_COMMUNITY_ID);
+
+  const [homeConfig, setHomeConfig] = useState<HomeConfig>(DEFAULT_HOME_CONFIG);
+  const [adBanners, setAdBanners] = useState<AdBanner[]>([]);
+  const [communities, setCommunities] = useState<ChatCommunity[]>([]);
+  const [joinedCommunityIds, setJoinedCommunityIds] = useState<Set<string>>(() => new Set());
 
   const { themeMode, setThemeMode } = useTheme();
-  const [chatPreviewMessages, setChatPreviewMessages] = useState<ChatMessage[]>([]);
   const [pinnedMessages, setPinnedMessages] = useState<ChatMessage[]>([]);
-  const [chatHasMore, setChatHasMore] = useState(false);
-  const [chatLoading, setChatLoading] = useState(true);
   const [unreadSinceMs, setUnreadSinceMs] = useState<number | null>(() => {
     const stored = readLastSeenChatMs();
     if (stored === null) {
@@ -144,26 +155,38 @@ function PortfolioApp() {
 
   const loadPublicData = useCallback(async () => {
     try {
-      const data = await fetchPublicPortfolioData();
-      setProfile(data.profile);
-      setAffiliateLinks(data.affiliateLinks);
-      setProjects(data.projects);
-      setSocialLinks(data.socialLinks);
-      if (
-        data.hasCloudProfile ||
-        data.hasCloudLinks ||
-        data.hasCloudProjects ||
-        data.hasCloudSocials
-      ) {
-        writePortfolioCache({
-          profile: data.profile,
-          affiliateLinks: data.affiliateLinks,
-          projects: data.projects,
-          socialLinks: data.socialLinks,
-        });
+      const [portfolioResult, homeResult] = await Promise.allSettled([
+        fetchPublicPortfolioData(),
+        fetchPublicHomeData(),
+      ]);
+      if (portfolioResult.status === 'fulfilled') {
+        const data = portfolioResult.value;
+        setProfile(data.profile);
+        setAffiliateLinks(data.affiliateLinks);
+        setProjects(data.projects);
+        setSocialLinks(data.socialLinks);
+        if (
+          data.hasCloudProfile ||
+          data.hasCloudLinks ||
+          data.hasCloudProjects ||
+          data.hasCloudSocials
+        ) {
+          writePortfolioCache({
+            profile: data.profile,
+            affiliateLinks: data.affiliateLinks,
+            projects: data.projects,
+            socialLinks: data.socialLinks,
+          });
+        }
+      } else {
+        console.error('Error loading portfolio data:', portfolioResult.reason);
       }
-    } catch (error) {
-      console.error('Error loading portfolio data:', error);
+      if (homeResult.status === 'fulfilled') {
+        setHomeConfig(homeResult.value.homeConfig);
+        setAdBanners(homeResult.value.adBanners);
+      } else {
+        console.error('Error loading home data:', homeResult.reason);
+      }
     } finally {
       setLoading(false);
     }
@@ -180,23 +203,15 @@ function PortfolioApp() {
   }, [loadPublicData]);
 
   useEffect(() => {
-    setChatLoading(true);
-    const unsubPreview = subscribeChatPreview(
-      (messages, hasMore) => {
-        setChatPreviewMessages(messages);
-        setChatHasMore(hasMore);
-        setChatLoading(false);
-      },
-      () => {
-        setChatLoading(false);
-      },
-    );
     const unsubPinned = subscribePinnedMessages((items) => {
       setPinnedMessages(items);
     });
+    const unsubCommunities = subscribeChatCommunities((items) => {
+      setCommunities(items);
+    });
     return () => {
-      unsubPreview();
       unsubPinned();
+      unsubCommunities();
     };
   }, []);
 
@@ -218,16 +233,12 @@ function PortfolioApp() {
       (max, m) => Math.max(max, toMillis(m.createdAt)),
       0,
     );
-    const newestFromPreview = chatPreviewMessages.reduce(
-      (max, m) => Math.max(max, toMillis(m.createdAt)),
-      0,
-    );
-    const nextMs = Math.max(Date.now(), newestFromUnread, newestFromPreview);
+    const nextMs = Math.max(Date.now(), newestFromUnread);
     writeLastSeenChatMs(nextMs);
     setUnreadMessages([]);
     setUnreadCapped(false);
     setUnreadSinceMs(nextMs);
-  }, [unreadMessages, chatPreviewMessages]);
+  }, [unreadMessages]);
 
   useEffect(() => {
     if (!user?.uid || !user.emailVerified) {
@@ -235,6 +246,7 @@ function PortfolioApp() {
       setSavedMessages([]);
       setMyPublicProfile(null);
       setFollowingIds(new Set());
+      setJoinedCommunityIds(new Set());
       return;
     }
     const unsubLikes = subscribeUserChatLikes(user.uid, (nextSet) => {
@@ -249,11 +261,15 @@ function PortfolioApp() {
     const unsubFollowing = subscribeUserFollowing(user.uid, (ids) => {
       setFollowingIds(ids);
     });
+    const unsubJoined = subscribeUserJoinedCommunities(user.uid, (ids) => {
+      setJoinedCommunityIds(ids);
+    });
     return () => {
       unsubLikes();
       unsubSaved();
       unsubMyProfile();
       unsubFollowing();
+      unsubJoined();
     };
   }, [user?.uid, user?.emailVerified]);
 
@@ -353,7 +369,7 @@ function PortfolioApp() {
 
   const handleResetHome = () => {
     setShowChatPage(false);
-    setActiveTab('chat');
+    setActiveTab('accueil');
     setSelectedCategory('all');
     setSearchQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -366,11 +382,21 @@ function PortfolioApp() {
     }
   };
 
-  const openFullChat = (tab: 'recent' | 'saved') => {
+  const openFullChat = (tab: 'recent' | 'saved', communityId?: string) => {
+    if (communityId) {
+      setActiveCommunityId(communityId);
+    }
     setChatInitialTab(tab);
     setShowChatPage(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const openCommunityChat = useCallback((communityId: string) => {
+    setActiveCommunityId(communityId || GENERAL_COMMUNITY_ID);
+    setChatInitialTab('recent');
+    setShowChatPage(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleOpenMyProfile = useCallback(() => {
     if (!user) {
@@ -402,6 +428,10 @@ function PortfolioApp() {
           <ChatFullPage
             user={user}
             myPublicProfile={myPublicProfile}
+            activeCommunityId={activeCommunityId}
+            communities={communities}
+            joinedCommunityIds={joinedCommunityIds}
+            onSelectCommunity={setActiveCommunityId}
             pinnedMessages={pinnedMessages}
             unreadCount={unreadCount}
             unreadCapped={unreadCapped}
@@ -499,78 +529,71 @@ function PortfolioApp() {
                     onOpenGlassMenu={() => setShowGlassMenu(true)}
                   />
 
-                  {/* Rounded Pill Tab Switcher */}
-                  <div
-                    role="tablist"
-                    aria-label="Sections du portfolio"
-                    className="ui-card p-1.5 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar"
-                  >
-                    {FEED_TABS.map((t) => {
-                      const active = activeTab === t.key;
-                      return (
-                        <button
-                          key={t.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setActiveTab(t.key)}
-                          className={`relative flex-1 min-w-[74px] h-10 px-3 rounded-full text-[13px] sm:text-[13.5px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                            active ? 'text-white' : 'text-[#565F6B] hover:text-[#111315]'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="mainProfileFeedTab"
-                              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                              className="absolute inset-0 rounded-full bg-[#111315]"
-                            />
-                          )}
-                          <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
-                            <span>{t.label}</span>
-                            {t.key === 'chat' && unreadCount > 0 && (
-                              <span
-                                aria-label={`${unreadCount} nouveaux messages`}
-                                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#1D9BF0] text-white text-[10px] font-bold leading-none tabular-nums"
-                              >
-                                {unreadCapped ? `${unreadCount}+` : unreadCount}
-                              </span>
+                  {/* Rounded Pill Tab Switcher with Luminous LED Border */}
+                  <div className="led-tabs-shell">
+                    <div
+                      role="tablist"
+                      aria-label="Sections du site"
+                      className="led-tabs-inner p-1.5 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar"
+                    >
+                      {FEED_TABS.map((t) => {
+                        const active = activeTab === t.key;
+                        return (
+                          <button
+                            key={t.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setActiveTab(t.key)}
+                            className={`relative flex-1 min-w-[74px] h-10 px-3 rounded-full text-[13px] sm:text-[13.5px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                              active ? 'text-white' : 'text-[#565F6B] hover:text-[#111315]'
+                            }`}
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="mainProfileFeedTab"
+                                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                className="absolute inset-0 rounded-full bg-[#111315]"
+                              />
                             )}
-                          </span>
-                        </button>
-                      );
-                    })}
+                            <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
+                              <span>{t.label}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Active Tab Content */}
                   <AnimatePresence mode="wait">
-                    {activeTab === 'chat' ? (
+                    {activeTab === 'accueil' ? (
                       <motion.div
-                        key="tab-chat"
+                        key="tab-accueil"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
                       >
-                        <LiveChatFeed
-                          messages={chatPreviewMessages}
-                          pinnedMessages={pinnedMessages}
+                        <HomeFeedSection
+                          homeConfig={homeConfig}
+                          adBanners={adBanners}
+                          affiliateLinks={affiliateLinks}
+                          projects={projects}
+                          communities={communities}
+                          joinedCommunityIds={joinedCommunityIds}
                           unreadCount={unreadCount}
                           unreadCapped={unreadCapped}
-                          unreadSinceMs={unreadSinceMs}
-                          onMarkAllRead={handleMarkAllRead}
-                          loading={chatLoading}
-                          hasMore={chatHasMore}
+                          creatorName={profile.creatorName}
+                          creatorAvatar={profile.heroImageUrl}
+                          brandName={profile.brandName}
                           user={user}
-                          myPublicProfile={myPublicProfile}
-                          followingIds={followingIds}
-                          likedIds={likedIds}
-                          savedIds={savedIds}
                           onSignIn={handleUserSignIn}
-                          onOpenMemberProfile={setMemberModalTarget}
+                          onOpenCommunityChat={openCommunityChat}
+                          onSelectGame={setSelectedProject}
+                          onGoToolsTab={() => setActiveTab('outils')}
+                          onGoGamesTab={() => setActiveTab('game')}
                           onNotify={notify}
-                          onOpenFullChat={() => openFullChat('recent')}
-                          showComposer
-                          showScopeBar
                         />
                       </motion.div>
                     ) : activeTab === 'apropos' ? (
@@ -683,7 +706,7 @@ function PortfolioApp() {
                               </>
                             )}
 
-                            {activeTab === 'projets' &&
+                            {activeTab === 'game' &&
                               (filteredProjects.length > 0 ? (
                                 <AnimatePresence mode="popLayout" initial={false}>
                                   {filteredProjects.map((project, idx) => (
@@ -700,7 +723,7 @@ function PortfolioApp() {
                               ) : (
                                 <div className="ui-card p-8 text-center">
                                   <p className="font-display text-[16px] font-bold text-[#111315]">
-                                    Aucun projet ne correspond
+                                    Aucun jeu ne correspond
                                   </p>
                                 </div>
                               ))}
@@ -741,19 +764,20 @@ function PortfolioApp() {
         open={showGlassMenu}
         user={user}
         onClose={() => setShowGlassMenu(false)}
+        onGoHome={() => {
+          setShowChatPage(false);
+          setActiveTab('accueil');
+        }}
         onGoTools={() => {
           setShowChatPage(false);
           setActiveTab('outils');
         }}
         onGoProjects={() => {
           setShowChatPage(false);
-          setActiveTab('projets');
+          setActiveTab('game');
         }}
-        onGoChat={() => {
-          setShowChatPage(false);
-          setActiveTab('chat');
-        }}
-        onGoSavedChat={() => openFullChat('saved')}
+        onGoChat={() => openCommunityChat(GENERAL_COMMUNITY_ID)}
+        onGoSavedChat={() => openFullChat('saved', GENERAL_COMMUNITY_ID)}
         onGoAbout={() => {
           setShowChatPage(false);
           setActiveTab('apropos');

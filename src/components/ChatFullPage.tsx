@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { User } from 'firebase/auth';
-import { ArrowLeft, Bookmark, Clock, LogIn, LogOut, Trash2, UserCog } from 'lucide-react';
-import type { ChatMessage, PublicProfile, SavedMessage } from '../types';
+import { Check, ArrowLeft, Bookmark, Clock, Globe, LogIn, LogOut, Plus, Trash2, UserCog } from 'lucide-react';
+import type { ChatCommunity, ChatMessage, PublicProfile, SavedMessage } from '../types';
 import {
   CHAT_RETENTION_DAYS,
   formatRelativeTimeFr,
   removeSavedMessage,
   subscribeChatFullPage,
 } from '../services/chatService';
+import { GENERAL_COMMUNITY_ID, toggleJoinCommunity } from '../services/communityService';
 import { isVerifiedAdminEmail } from '../lib/firebase';
 import { LiveChatFeed } from './LiveChatSection';
 import { VerifiedBadge } from './VerifiedBadge';
@@ -17,6 +18,10 @@ import type { MemberModalTarget } from './MemberProfileModal';
 interface ChatFullPageProps {
   user: User | null;
   myPublicProfile: PublicProfile | null;
+  activeCommunityId: string;
+  communities: ChatCommunity[];
+  joinedCommunityIds: Set<string>;
+  onSelectCommunity: (communityId: string) => void;
   pinnedMessages: ChatMessage[];
   unreadCount: number;
   unreadCapped: boolean;
@@ -37,6 +42,10 @@ interface ChatFullPageProps {
 export function ChatFullPage({
   user,
   myPublicProfile,
+  activeCommunityId,
+  communities,
+  joinedCommunityIds,
+  onSelectCommunity,
   pinnedMessages,
   unreadCount,
   unreadCapped,
@@ -56,6 +65,13 @@ export function ChatFullPage({
   const [subTab, setSubTab] = useState<'recent' | 'saved'>(initialTab);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [joining, setJoining] = useState(false);
+
+  const isGeneral = !activeCommunityId || activeCommunityId === GENERAL_COMMUNITY_ID;
+  const activeCommunity = isGeneral
+    ? null
+    : communities.find((c) => c.id === activeCommunityId) || null;
+  const isJoined = activeCommunity ? joinedCommunityIds.has(activeCommunity.id) : false;
 
   useEffect(() => {
     setSubTab(initialTab);
@@ -71,9 +87,32 @@ export function ChatFullPage({
       () => {
         setLoading(false);
       },
+      activeCommunityId || GENERAL_COMMUNITY_ID,
     );
     return unsub;
-  }, []);
+  }, [activeCommunityId]);
+
+  const handleToggleJoinActive = async () => {
+    if (!activeCommunity) return;
+    if (!user) {
+      await onSignIn();
+      return;
+    }
+    if (joining) return;
+    setJoining(true);
+    try {
+      await toggleJoinCommunity(user, activeCommunity.id, isJoined);
+      onNotify(
+        isJoined
+          ? `Vous avez quitté « ${activeCommunity.name} ».`
+          : `Vous avez rejoint « ${activeCommunity.name} » !`,
+      );
+    } catch {
+      onNotify('Action impossible.');
+    } finally {
+      setJoining(false);
+    }
+  };
 
   const handleUnsave = async (messageId: string) => {
     if (!user) return;
@@ -112,9 +151,12 @@ export function ChatFullPage({
           </motion.button>
 
           <div className="h-10.5 px-4 rounded-full bg-white/95 backdrop-blur-md border border-[#E5E9EE] shadow-[0_2px_10px_rgba(17,19,21,0.05)] flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span
+              className="w-2.5 h-2.5 rounded-full animate-pulse shrink-0"
+              style={{ backgroundColor: activeCommunity?.colorHex || '#10B981' }}
+            />
             <span className="font-display text-[14px] sm:text-[15px] font-bold text-[#111315] truncate">
-              Chat en direct
+              {activeCommunity ? activeCommunity.name : 'Chat général'}
             </span>
           </div>
 
@@ -160,6 +202,99 @@ export function ChatFullPage({
       </header>
 
       <main className="w-full max-w-[920px] mx-auto px-2.5 sm:px-3.5 lg:px-4 pt-2 space-y-3.5">
+        {/* Quick channel switcher strip */}
+        <div className="ui-card p-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onClick={() => onSelectCommunity(GENERAL_COMMUNITY_ID)}
+            className={`inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full text-[12px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isGeneral
+                ? 'bg-[#111315] text-white'
+                : 'bg-[#F4F6F8] text-[#565F6B] hover:text-[#111315]'
+            }`}
+          >
+            <Globe className="w-3.5 h-3.5" strokeWidth={2.3} />
+            <span>Chat général</span>
+          </button>
+          {communities.map((comm) => {
+            const active = activeCommunityId === comm.id;
+            return (
+              <button
+                key={comm.id}
+                type="button"
+                onClick={() => onSelectCommunity(comm.id)}
+                className={`inline-flex items-center gap-1.5 h-8.5 px-3.5 rounded-full text-[12px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'text-white'
+                    : 'bg-[#F4F6F8] text-[#111315] hover:bg-[#E5E9EE]'
+                }`}
+                style={active ? { backgroundColor: comm.colorHex } : undefined}
+              >
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: active ? '#FFFFFF' : comm.colorHex }}
+                />
+                <span>{comm.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active community banner */}
+        {activeCommunity && (
+          <div className="ui-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="w-11 h-11 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-sm shrink-0"
+                style={{ backgroundColor: activeCommunity.colorHex }}
+              >
+                {activeCommunity.avatarUrl && activeCommunity.avatarUrl.startsWith('https://') ? (
+                  <img
+                    src={activeCommunity.avatarUrl}
+                    alt={activeCommunity.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  activeCommunity.name.slice(0, 2).toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-display text-[15.5px] font-bold text-[#111315] truncate">
+                  {activeCommunity.name}
+                </h2>
+                <p className="text-[12px] font-bold text-[#565F6B] line-clamp-2">
+                  {activeCommunity.description || `${Math.max(0, activeCommunity.membersCount || 0)} membre(s)`}
+                </p>
+              </div>
+            </div>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              disabled={joining}
+              onClick={() => void handleToggleJoinActive()}
+              className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[12.5px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 ${
+                isJoined
+                  ? 'bg-[#F4F6F8] border border-[#E5E9EE] text-[#111315] hover:bg-rose-50 hover:text-rose-600'
+                  : 'bg-[#1D9BF0] text-white hover:opacity-90'
+              }`}
+            >
+              {isJoined ? (
+                <>
+                  <Check className="w-4 h-4" strokeWidth={2.5} />
+                  <span>Abonné</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" strokeWidth={2.5} />
+                  <span>S’abonner</span>
+                </>
+              )}
+            </motion.button>
+          </div>
+        )}
+
         <div className="ui-card p-1.5 flex items-center gap-1.5">
           <button
             type="button"
@@ -210,11 +345,12 @@ export function ChatFullPage({
 
             <LiveChatFeed
               messages={messages}
+              communityId={activeCommunityId || GENERAL_COMMUNITY_ID}
               pinnedMessages={pinnedMessages}
-              unreadCount={unreadCount}
-              unreadCapped={unreadCapped}
-              unreadSinceMs={unreadSinceMs}
-              onMarkAllRead={onMarkAllRead}
+              unreadCount={isGeneral ? unreadCount : 0}
+              unreadCapped={isGeneral ? unreadCapped : false}
+              unreadSinceMs={isGeneral ? unreadSinceMs : null}
+              onMarkAllRead={isGeneral ? onMarkAllRead : undefined}
               loading={loading}
               user={user}
               myPublicProfile={myPublicProfile}
@@ -225,7 +361,17 @@ export function ChatFullPage({
               onOpenMemberProfile={onOpenMemberProfile}
               onNotify={onNotify}
               showComposer
-              showScopeBar
+              showScopeBar={isGeneral}
+              emptyTitle={
+                activeCommunity
+                  ? `Aucun message dans ${activeCommunity.name}`
+                  : 'Aucun message pour l’instant'
+              }
+              emptySubtitle={
+                activeCommunity
+                  ? 'Lancez la première discussion de cette communauté !'
+                  : 'Soyez le premier à lancer la discussion en direct.'
+              }
             />
           </>
         ) : !user ? (

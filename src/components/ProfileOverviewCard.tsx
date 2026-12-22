@@ -27,7 +27,7 @@ export function ProfileOverviewCard({
       ? profile.metrics.slice(0, 3)
       : [
           { value: String(linksCount), label: 'Outils' },
-          { value: String(projectsCount), label: 'Projets' },
+          { value: String(projectsCount), label: 'Game' },
           { value: '100 %', label: 'Vérifiés' },
         ];
 

@@ -127,14 +127,23 @@ export function subscribeChatPreview(
 export function subscribeChatFullPage(
   onData: (messages: ChatMessage[]) => void,
   onError?: (err: unknown) => void,
+  communityId: string = 'general',
 ): Unsubscribe {
+  const isGeneral = !communityId || communityId === 'general';
   const cutoff = Timestamp.fromMillis(Date.now() - CHAT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
-  const q = query(
-    collection(db, 'chatMessages'),
-    where('createdAt', '>=', cutoff),
-    orderBy('createdAt', 'desc'),
-    limit(CHAT_FULL_LIMIT),
-  );
+  const q = isGeneral
+    ? query(
+        collection(db, 'chatMessages'),
+        where('createdAt', '>=', cutoff),
+        orderBy('createdAt', 'desc'),
+        limit(CHAT_FULL_LIMIT),
+      )
+    : query(
+        collection(db, 'chatMessages'),
+        where('communityId', '==', communityId),
+        limit(CHAT_FULL_LIMIT),
+      );
+
   return onSnapshot(
     q,
     (snapshot) => {
@@ -146,8 +155,13 @@ export function subscribeChatFullPage(
         }))
         .filter((msg) => {
           const ms = toMillis(msg.createdAt);
-          return ms === 0 || ms >= cutoffMs;
-        });
+          if (ms !== 0 && ms < cutoffMs) return false;
+          if (isGeneral) {
+            return !msg.communityId || msg.communityId === 'general';
+          }
+          return msg.communityId === communityId;
+        })
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
       onData(items);
     },
     (error) => {
@@ -266,6 +280,7 @@ export function subscribeUserSavedMessages(
 export interface SendChatOptions {
   publicProfile?: PublicProfile | null;
   replyTo?: ChatMessage | null;
+  communityId?: string;
 }
 
 export async function sendChatMessage(
@@ -287,6 +302,7 @@ export async function sendChatMessage(
   );
   const isVerifiedAuthor = isVerifiedAdminEmail(user);
   const replyTo = options?.replyTo;
+  const communityId = options?.communityId?.trim() || 'general';
   const id = sanitizeSlugId('msg');
   const path = `chatMessages/${id}`;
 
@@ -296,6 +312,7 @@ export async function sendChatMessage(
     authorHandle,
     authorPhotoUrl,
     isVerifiedAuthor,
+    communityId: communityId.slice(0, 128),
     text,
     likesCount: 0,
     createdAt: serverTimestamp(),

@@ -45,6 +45,7 @@ type FeedScope = 'general' | 'following';
 interface LiveChatFeedProps {
   messages: ChatMessage[];
   pinnedMessages?: ChatMessage[];
+  communityId?: string;
   loading: boolean;
   hasMore?: boolean;
   unreadCount?: number;
@@ -69,6 +70,7 @@ interface LiveChatFeedProps {
 export function LiveChatFeed({
   messages,
   pinnedMessages = [],
+  communityId = 'general',
   loading,
   hasMore = false,
   unreadCount = 0,
@@ -120,6 +122,7 @@ export function LiveChatFeed({
       await sendChatMessage(user, draft, {
         publicProfile: myPublicProfile,
         replyTo,
+        communityId,
       });
       setDraft('');
       setReplyTo(null);
@@ -287,15 +290,17 @@ export function LiveChatFeed({
 
   return (
     <div className="space-y-3.5">
-      {/* Admin pinned messages (single or horizontal carousel) */}
-      <PinnedMessagesCarousel
-        messages={pinnedMessages}
-        isAdmin={isAdmin}
-        busyPinId={busyId}
-        onTogglePin={(msg) => void handleTogglePin(msg)}
-        onOpenAuthor={onOpenMemberProfile}
-        onJumpToMessage={handleJumpToMessage}
-      />
+      {/* Admin pinned messages (general channel) */}
+      {communityId === 'general' && (
+        <PinnedMessagesCarousel
+          messages={pinnedMessages}
+          isAdmin={isAdmin}
+          busyPinId={busyId}
+          onTogglePin={(msg) => void handleTogglePin(msg)}
+          onOpenAuthor={onOpenMemberProfile}
+          onJumpToMessage={handleJumpToMessage}
+        />
+      )}
 
       {/* Accurate unread messages banner for returning visitors */}
       <AnimatePresence>

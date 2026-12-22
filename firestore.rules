@@ -235,7 +235,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'authorUid', 'authorName', 'authorHandle', 'authorPhotoUrl',
           'text', 'likesCount', 'isVerifiedAuthor', 'isPinned', 'pinnedAtMs',
-          'replyToId', 'replyToAuthorName', 'replyToAuthorHandle', 'replyToText',
+          'communityId', 'replyToId', 'replyToAuthorName', 'replyToAuthorHandle', 'replyToText',
           'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.authorUid) &&
@@ -247,6 +247,7 @@ service cloud.firestore {
         (!('isVerifiedAuthor' in data) || data.isVerifiedAuthor is bool) &&
         (!('isPinned' in data) || data.isPinned is bool) &&
         (!('pinnedAtMs' in data) || (data.pinnedAtMs is number && data.pinnedAtMs >= 0)) &&
+        (!('communityId' in data) || isOptionalId(data.communityId)) &&
         (!('replyToId' in data) || isOptionalId(data.replyToId)) &&
         (!('replyToAuthorName' in data) || (data.replyToAuthorName is string && data.replyToAuthorName.size() <= 60)) &&
         (!('replyToAuthorHandle' in data) || (data.replyToAuthorHandle is string && data.replyToAuthorHandle.size() <= 40)) &&
@@ -334,6 +335,125 @@ service cloud.firestore {
         data.createdAt is timestamp && data.createdAt == request.time;
     }
 
+    function isValidIdList(items, maxCount) {
+      return items is list && items.size() <= maxCount && (
+        items.size() == 0 || isValidId(items[0])
+      );
+    }
+
+    function isValidSectionOrder(order) {
+      return order is list && order.size() <= 4 &&
+        (order.size() < 1 || order[0] in ['communities', 'ads', 'tools', 'games']) &&
+        (order.size() < 2 || order[1] in ['communities', 'ads', 'tools', 'games']) &&
+        (order.size() < 3 || order[2] in ['communities', 'ads', 'tools', 'games']) &&
+        (order.size() < 4 || order[3] in ['communities', 'ads', 'tools', 'games']);
+    }
+
+    function isValidHomeConfig(data) {
+      return data.keys().hasAll([
+          'title', 'subtitle', 'showCommunities', 'showAds', 'showTools', 'showGames',
+          'featuredLinkIds', 'featuredGameIds', 'sectionOrder', 'ownerId', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'subtitle', 'showCommunities', 'showAds', 'showTools', 'showGames',
+          'featuredLinkIds', 'featuredGameIds', 'sectionOrder', 'ownerId', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.subtitle is string && data.subtitle.size() <= 200 &&
+        data.showCommunities is bool &&
+        data.showAds is bool &&
+        data.showTools is bool &&
+        data.showGames is bool &&
+        isValidIdList(data.featuredLinkIds, 20) &&
+        isValidIdList(data.featuredGameIds, 20) &&
+        isValidSectionOrder(data.sectionOrder) &&
+        data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAdImagesList(imgs) {
+      return imgs is list && imgs.size() <= 8 &&
+        (imgs.size() < 1 || isOptionalMediaUrl(imgs[0])) &&
+        (imgs.size() < 2 || isOptionalMediaUrl(imgs[1])) &&
+        (imgs.size() < 3 || isOptionalMediaUrl(imgs[2])) &&
+        (imgs.size() < 4 || isOptionalMediaUrl(imgs[3])) &&
+        (imgs.size() < 5 || isOptionalMediaUrl(imgs[4])) &&
+        (imgs.size() < 6 || isOptionalMediaUrl(imgs[5])) &&
+        (imgs.size() < 7 || isOptionalMediaUrl(imgs[6])) &&
+        (imgs.size() < 8 || isOptionalMediaUrl(imgs[7]));
+    }
+
+    function isValidAdBanner(data) {
+      return data.keys().hasAll([
+          'title', 'sponsorName', 'badgeLabel', 'description', 'mediaType',
+          'imageUrls', 'videoUrl', 'posterUrl', 'autoScrollSeconds', 'ctaLabel',
+          'ctaUrl', 'promoCode', 'accentColor', 'aspectRatio', 'showOnHome',
+          'published', 'order', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'sponsorName', 'badgeLabel', 'description', 'mediaType',
+          'imageUrls', 'videoUrl', 'posterUrl', 'autoScrollSeconds', 'ctaLabel',
+          'ctaUrl', 'promoCode', 'accentColor', 'aspectRatio', 'showOnHome',
+          'published', 'order', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.sponsorName is string && data.sponsorName.size() <= 60 &&
+        data.badgeLabel is string && data.badgeLabel.size() <= 30 &&
+        data.description is string && data.description.size() <= 420 &&
+        data.mediaType in ['images', 'video'] &&
+        isValidAdImagesList(data.imageUrls) &&
+        isOptionalMediaUrl(data.videoUrl) &&
+        isOptionalMediaUrl(data.posterUrl) &&
+        data.autoScrollSeconds is number && data.autoScrollSeconds >= 2 && data.autoScrollSeconds <= 15 &&
+        data.ctaLabel is string && data.ctaLabel.size() <= 40 &&
+        isOptionalHttpsUrl(data.ctaUrl) &&
+        data.promoCode is string && data.promoCode.size() <= 40 &&
+        data.accentColor is string && data.accentColor.matches('^#[0-9a-fA-F]{6}$') &&
+        data.aspectRatio in ['16/9', '4/3', '21/9'] &&
+        data.showOnHome is bool &&
+        data.published is bool &&
+        data.order is number && data.order >= 0 && data.order <= 9999 &&
+        data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidChatCommunity(data) {
+      return data.keys().hasAll([
+          'name', 'slug', 'description', 'avatarUrl', 'colorHex',
+          'membersCount', 'creatorUid', 'creatorName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'slug', 'description', 'avatarUrl', 'colorHex',
+          'membersCount', 'creatorUid', 'creatorName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 40 &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 40 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.description is string && data.description.size() <= 240 &&
+        isOptionalHttpsUrl(data.avatarUrl) &&
+        data.colorHex is string && data.colorHex.matches('^#[0-9a-fA-F]{6}$') &&
+        data.membersCount is number && data.membersCount >= 0 && data.membersCount <= 10000000 &&
+        isValidId(data.creatorUid) &&
+        data.creatorName is string && data.creatorName.size() <= 60 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidCommunityMember(data, memberUid) {
+      return data.keys().hasAll(['memberUid', 'createdAt']) &&
+        data.keys().hasOnly(['memberUid', 'createdAt']) &&
+        isValidId(data.memberUid) && data.memberUid == memberUid &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidUserJoinedCommunity(data, userId, communityId) {
+      return data.keys().hasAll(['userId', 'communityId', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'communityId', 'createdAt']) &&
+        isValidId(data.userId) && data.userId == userId &&
+        isValidId(data.communityId) && data.communityId == communityId &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
     // ------------------------------------------------------------------------
     // Collection Rules
     // ------------------------------------------------------------------------
@@ -412,7 +532,8 @@ service cloud.firestore {
       allow get: if isValidId(messageId);
       allow list: if (resource.data.createdAt >= timestamp.date(2020, 1, 1) &&
           request.query.limit <= 100) ||
-        (resource.data.isPinned == true && request.query.limit <= 20);
+        (resource.data.isPinned == true && request.query.limit <= 20) ||
+        (resource.data.communityId is string && request.query.limit <= 100);
       allow create: if isVerifiedUser() && isValidId(messageId) &&
         isValidChatMessage(incoming()) &&
         incoming().authorUid == request.auth.uid &&
@@ -576,6 +697,94 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(targetUid) &&
           request.auth.uid == userId;
+      }
+
+      match /joinedCommunities/{communityId} {
+        allow get: if isValidId(userId) && isValidId(communityId) && isVerifiedUser() &&
+          request.auth.uid == userId;
+        allow list: if isVerifiedUser() && request.auth.uid == userId &&
+          resource.data.userId == request.auth.uid &&
+          request.query.limit <= 100;
+        allow create: if isVerifiedUser() && isValidId(userId) && isValidId(communityId) &&
+          request.auth.uid == userId &&
+          isValidUserJoinedCommunity(incoming(), userId, communityId);
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(communityId) &&
+          request.auth.uid == userId;
+      }
+    }
+
+    match /homeConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+      allow create: if isValidId(configId) && configId == 'main' &&
+        isValidHomeConfig(incoming()) && isAdmin();
+      allow update: if isValidId(configId) && configId == 'main' &&
+        isValidHomeConfig(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    match /adBanners/{adId} {
+      allow get: if isValidId(adId) && (existing().published == true || isAdmin());
+      allow list: if (resource.data.published == true && request.query.limit <= 40) || isAdmin();
+      allow create: if isValidId(adId) && isValidAdBanner(incoming()) &&
+        incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidId(adId) && isValidAdBanner(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin();
+      allow delete: if isValidId(adId) && isAdmin();
+    }
+
+    match /chatCommunities/{communityId} {
+      allow get: if isValidId(communityId);
+      allow list: if resource.data.createdAt >= timestamp.date(2020, 1, 1) &&
+        request.query.limit <= 50;
+      allow create: if isVerifiedUser() && isValidId(communityId) &&
+        isValidChatCommunity(incoming()) &&
+        incoming().creatorUid == request.auth.uid &&
+        incoming().membersCount == 0 &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(communityId) &&
+        isValidChatCommunity(incoming()) &&
+        incoming().creatorUid == existing().creatorUid &&
+        incoming().createdAt == existing().createdAt && (
+          (
+            (existing().creatorUid == request.auth.uid || isAdmin()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'description', 'avatarUrl', 'colorHex', 'updatedAt'
+            ])
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['membersCount', 'updatedAt']) && (
+              (
+                !exists(/databases/$(database)/documents/chatCommunities/$(communityId)/members/$(request.auth.uid)) &&
+                existsAfter(/databases/$(database)/documents/chatCommunities/$(communityId)/members/$(request.auth.uid)) &&
+                incoming().membersCount == existing().membersCount + 1
+              ) ||
+              (
+                exists(/databases/$(database)/documents/chatCommunities/$(communityId)/members/$(request.auth.uid)) &&
+                !existsAfter(/databases/$(database)/documents/chatCommunities/$(communityId)/members/$(request.auth.uid)) &&
+                incoming().membersCount == existing().membersCount - 1 &&
+                incoming().membersCount >= 0
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(communityId) && isVerifiedUser() &&
+        (existing().creatorUid == request.auth.uid || isAdmin());
+
+      match /members/{memberUid} {
+        allow get: if isValidId(communityId) && isValidId(memberUid) && isVerifiedUser() &&
+          request.auth.uid == memberUid;
+        allow list: if false;
+        allow create: if isVerifiedUser() && isValidId(communityId) && isValidId(memberUid) &&
+          request.auth.uid == memberUid &&
+          isValidCommunityMember(incoming(), memberUid) &&
+          exists(/databases/$(database)/documents/chatCommunities/$(communityId));
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(communityId) && isValidId(memberUid) &&
+          request.auth.uid == memberUid;
       }
     }
 

@@ -436,6 +436,12 @@
           "type": "number",
           "description": "Horodatage en millisecondes du dernier épinglage."
         },
+        "communityId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^(|[a-zA-Z0-9_\\-]+)$",
+          "description": "Identifiant de la communauté (vide ou 'general' pour le chat général)."
+        },
         "replyToId": {
           "type": "string",
           "maxLength": 128,
@@ -702,6 +708,103 @@
         }
       },
       "required": ["userId", "targetUid", "createdAt"]
+    },
+    "HomeConfig": {
+      "title": "HomeConfig",
+      "description": "Configuration éditoriale de la section Accueil choisie par l'administrateur.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "showCommunities": { "type": "boolean" },
+        "showAds": { "type": "boolean" },
+        "showTools": { "type": "boolean" },
+        "showGames": { "type": "boolean" },
+        "featuredLinkIds": { "type": "array" },
+        "featuredGameIds": { "type": "array" },
+        "sectionOrder": { "type": "array" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "subtitle", "showCommunities", "showAds", "showTools", "showGames",
+        "featuredLinkIds", "featuredGameIds", "sectionOrder", "ownerId", "updatedAt"
+      ]
+    },
+    "AdBanner": {
+      "title": "AdBanner",
+      "description": "Publicité personnalisée (carrousel d'images auto-défilant ou vidéo auto-lue) gérée par l'admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sponsorName": { "type": "string", "maxLength": 60 },
+        "badgeLabel": { "type": "string", "maxLength": 30 },
+        "description": { "type": "string", "maxLength": 420 },
+        "mediaType": { "type": "string", "enum": ["images", "video"] },
+        "imageUrls": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 600 },
+        "posterUrl": { "type": "string", "maxLength": 600 },
+        "autoScrollSeconds": { "type": "number" },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "ctaUrl": { "type": "string", "maxLength": 600 },
+        "promoCode": { "type": "string", "maxLength": 40 },
+        "accentColor": { "type": "string", "maxLength": 12 },
+        "aspectRatio": { "type": "string", "enum": ["16/9", "4/3", "21/9"] },
+        "showOnHome": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "order": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "sponsorName", "badgeLabel", "description", "mediaType",
+        "imageUrls", "videoUrl", "posterUrl", "autoScrollSeconds", "ctaLabel",
+        "ctaUrl", "promoCode", "accentColor", "aspectRatio", "showOnHome",
+        "published", "order", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "ChatCommunity": {
+      "title": "ChatCommunity",
+      "description": "Communauté de chat thématique affichée en carrousel circulaire dans Accueil.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 240 },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "colorHex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "membersCount": { "type": "number" },
+        "creatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "slug", "description", "avatarUrl", "colorHex",
+        "membersCount", "creatorUid", "creatorName", "createdAt", "updatedAt"
+      ]
+    },
+    "CommunityMember": {
+      "title": "CommunityMember",
+      "description": "Inscription atomique d'un membre à une communauté de chat.",
+      "type": "object",
+      "properties": {
+        "memberUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUid", "createdAt"]
+    },
+    "UserJoinedCommunity": {
+      "title": "UserJoinedCommunity",
+      "description": "Index privé des communautés rejointes par l'utilisateur.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "communityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "communityId", "createdAt"]
     }
   },
   "firestore": {
@@ -756,6 +859,26 @@
     "/users/{userId}/following/{targetUid}": {
       "schema": { "$ref": "#/entities/UserFollowing" },
       "description": "Index privé des comptes suivis par l'utilisateur connecté."
+    },
+    "/homeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/HomeConfig" },
+      "description": "Configuration publique de la section Accueil (document unique 'main')."
+    },
+    "/adBanners/{adId}": {
+      "schema": { "$ref": "#/entities/AdBanner" },
+      "description": "Publicités riches (diaporama images ou vidéo auto-lue) affichées sur Accueil."
+    },
+    "/chatCommunities/{communityId}": {
+      "schema": { "$ref": "#/entities/ChatCommunity" },
+      "description": "Communautés de chat créées par les membres ou l'administrateur."
+    },
+    "/chatCommunities/{communityId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/CommunityMember" },
+      "description": "Membres abonnés à une communauté de chat."
+    },
+    "/users/{userId}/joinedCommunities/{communityId}": {
+      "schema": { "$ref": "#/entities/UserJoinedCommunity" },
+      "description": "Index privé des communautés rejointes par l'utilisateur."
     }
   }
 }

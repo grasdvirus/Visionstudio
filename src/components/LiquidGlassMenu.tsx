@@ -20,6 +20,7 @@ interface LiquidGlassMenuProps {
   open: boolean;
   user: User | null;
   onClose: () => void;
+  onGoHome: () => void;
   onGoTools: () => void;
   onGoProjects: () => void;
   onGoChat: () => void;
@@ -45,6 +46,7 @@ export function LiquidGlassMenu({
   open,
   user,
   onClose,
+  onGoHome,
   onGoTools,
   onGoProjects,
   onGoChat,
@@ -73,9 +75,20 @@ export function LiquidGlassMenu({
 
   const actions: GlassActionItem[] = [
     {
+      key: 'home',
+      label: 'Accueil',
+      subtitle: 'Sélection, actus & communautés',
+      icon: Sparkles,
+      accent: 'from-sky-400/35 to-indigo-400/25',
+      onClick: () => {
+        onClose();
+        onGoHome();
+      },
+    },
+    {
       key: 'chat',
       label: 'Chat direct',
-      subtitle: 'Messages en temps réel',
+      subtitle: 'Général & communautés',
       icon: MessageCircle,
       accent: 'from-sky-400/35 to-blue-500/20',
       onClick: () => {
@@ -96,8 +109,8 @@ export function LiquidGlassMenu({
     },
     {
       key: 'projects',
-      label: 'Projets',
-      subtitle: 'Sélection réalisée',
+      label: 'Game',
+      subtitle: 'Jeux web & démos',
       icon: FolderKanban,
       accent: 'from-violet-400/30 to-sky-400/20',
       onClick: () => {

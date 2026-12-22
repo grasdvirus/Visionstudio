@@ -90,6 +90,7 @@ export interface ChatMessage {
   isVerifiedAuthor?: boolean;
   isPinned?: boolean;
   pinnedAtMs?: number;
+  communityId?: string;
   text: string;
   likesCount: number;
   replyToId?: string;
@@ -127,6 +128,60 @@ export interface PublicProfile {
   followersCount: number;
   followingCount: number;
   isVerified: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type HomeSectionKey = 'communities' | 'ads' | 'tools' | 'games';
+
+export interface HomeConfig {
+  title: string;
+  subtitle: string;
+  showCommunities: boolean;
+  showAds: boolean;
+  showTools: boolean;
+  showGames: boolean;
+  featuredLinkIds: string[];
+  featuredGameIds: string[];
+  sectionOrder: HomeSectionKey[];
+  ownerId?: string;
+  updatedAt?: unknown;
+}
+
+export interface AdBanner {
+  id: string;
+  title: string;
+  sponsorName: string;
+  badgeLabel: string;
+  description: string;
+  mediaType: 'images' | 'video';
+  imageUrls: string[];
+  videoUrl: string;
+  posterUrl: string;
+  autoScrollSeconds: number;
+  ctaLabel: string;
+  ctaUrl: string;
+  promoCode: string;
+  accentColor: string;
+  aspectRatio: '16/9' | '4/3' | '21/9';
+  showOnHome: boolean;
+  published: boolean;
+  order: number;
+  ownerId?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ChatCommunity {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  avatarUrl: string;
+  colorHex: string;
+  membersCount: number;
+  creatorUid: string;
+  creatorName: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

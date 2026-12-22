@@ -365,3 +365,107 @@ html.dark .liquid-glass-btn::before {
   background: radial-gradient(circle at 30% 20%, rgba(125, 211, 252, 0.35), rgba(59, 130, 246, 0.18) 38%, transparent 65%);
 }
 
+/* ============================================================================
+   Subtle Lavender-Gray / Gray / White LED Border for Main Navigation Tabs
+   ============================================================================ */
+@property --led-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ledBorderSpin {
+  to {
+    --led-angle: 360deg;
+  }
+}
+
+.led-tabs-shell {
+  position: relative;
+  border-radius: 26px;
+  padding: 1.75px;
+  background: conic-gradient(
+    from var(--led-angle),
+    #C9C3DE 0deg,
+    #FFFFFF 50deg,
+    #DDD0AE 104deg,
+    #9FA7B2 158deg,
+    #B8B2CF 218deg,
+    #F5F3EE 272deg,
+    #D6C69C 314deg,
+    #8F97A3 340deg,
+    #C9C3DE 360deg
+  );
+  animation: ledBorderSpin 7.5s linear infinite;
+  box-shadow:
+    0 0 10px rgba(190, 184, 214, 0.22),
+    0 0 14px rgba(218, 200, 158, 0.18),
+    0 2px 10px rgba(17, 19, 21, 0.04);
+}
+
+.led-tabs-shell::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 27px;
+  background: conic-gradient(
+    from var(--led-angle),
+    rgba(201, 195, 222, 0.32) 0deg,
+    rgba(255, 255, 255, 0.36) 52deg,
+    rgba(221, 208, 174, 0.32) 108deg,
+    rgba(159, 167, 178, 0.24) 162deg,
+    rgba(184, 178, 207, 0.30) 220deg,
+    rgba(245, 243, 238, 0.30) 275deg,
+    rgba(214, 198, 156, 0.28) 318deg,
+    rgba(201, 195, 222, 0.32) 360deg
+  );
+  filter: blur(6px);
+  opacity: 0.42;
+  z-index: 0;
+  animation: ledBorderSpin 7.5s linear infinite;
+  pointer-events: none;
+}
+
+.led-tabs-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: 24.25px;
+  background-color: #FFFFFF;
+}
+
+html.dark .led-tabs-inner {
+  background-color: #141922;
+}
+
+html.dark .led-tabs-shell {
+  background: conic-gradient(
+    from var(--led-angle),
+    #B6AFCF 0deg,
+    rgba(255, 255, 255, 0.84) 50deg,
+    #D3C093 104deg,
+    #7B8492 158deg,
+    #A79FC2 218deg,
+    rgba(242, 239, 232, 0.72) 272deg,
+    #C7B384 314deg,
+    #6B7380 340deg,
+    #B6AFCF 360deg
+  );
+  box-shadow:
+    0 0 12px rgba(182, 175, 207, 0.2),
+    0 0 16px rgba(211, 192, 147, 0.16),
+    0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .led-tabs-shell::before {
+  opacity: 0.44;
+  filter: blur(7px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led-tabs-shell,
+  .led-tabs-shell::before {
+    animation: none;
+  }
+}
+
+

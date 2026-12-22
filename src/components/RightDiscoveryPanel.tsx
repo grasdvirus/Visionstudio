@@ -76,7 +76,7 @@ export function RightDiscoveryPanel({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Rechercher un outil..."
-            aria-label="Rechercher un outil ou un projet"
+            aria-label="Rechercher un outil ou un jeu"
             className="w-full h-10 pl-10 pr-3.5 rounded-full bg-[#F4F6F8] border border-[#E5E9EE] text-[13.5px] font-bold text-[#111315] placeholder:text-[#7C8591] focus:outline-none focus:border-[#111315] transition-colors"
           />
         </div>

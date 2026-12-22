@@ -39,7 +39,7 @@ export function ProjectFeedCard({
       }}
       tabIndex={0}
       role="button"
-      aria-label={`Ouvrir le projet ${project.title}`}
+      aria-label={`Ouvrir le jeu ${project.title}`}
       className="ui-card group overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111315]"
     >
       <div className="p-4 pb-3">
@@ -64,7 +64,7 @@ export function ProjectFeedCard({
           </div>
 
           <span className="px-3 py-1 rounded-full bg-[#F4F6F8] text-[12px] font-bold text-[#2A2F35] shrink-0">
-            Projet
+            Game
           </span>
         </div>
 
@@ -90,7 +90,7 @@ export function ProjectFeedCard({
           {project.tools.length > 0 ? project.tools.slice(0, 3).join(' · ') : project.role}
         </span>
         <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F4F6F8] border border-[#E5E9EE] text-[12.5px] font-bold text-[#111315] group-hover:bg-[#111315] group-hover:text-white transition-colors shrink-0">
-          <span>Lire</span>
+          <span>Jouer au jeu</span>
           <ArrowUpRight className="w-4 h-4" strokeWidth={2.4} />
         </span>
       </div>

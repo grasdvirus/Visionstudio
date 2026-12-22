@@ -11,7 +11,7 @@ service firebase.storage {
       allow write: if request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email == 'visiostud8@gmail.com'
-        && folder in ['profile', 'links', 'projects', 'socials']
+        && folder in ['profile', 'links', 'projects', 'socials', 'ads']
         && fileName.matches('^[a-zA-Z0-9_\\-\\.]{1,120}$')
         && (
           (
@@ -39,7 +39,7 @@ service firebase.storage {
       allow delete: if request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email == 'visiostud8@gmail.com'
-        && folder in ['profile', 'links', 'projects', 'socials'];
+        && folder in ['profile', 'links', 'projects', 'socials', 'ads'];
     }
   }
 }
